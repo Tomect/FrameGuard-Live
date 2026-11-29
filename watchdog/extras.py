@@ -84,7 +84,7 @@ def diagnostic_zip(c):
         states=[{k:s[k] for k in ('id','health','armed','running','failures','inhibited','colour')} | {'network':{k:v for k,v in s['network_stats'].items() if k in ('samples','latest_ms','mean_ms','min_ms','max_ms','jitter_ms','loss_pct','degraded','history')},'video':{k:v for k,v in s['diagnostics'].items() if k in ('fps','width','height','frame_age','integrity')}} for s in snap['states']]
     out=io.BytesIO()
     with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
-        z.writestr('system.json',json.dumps({'version':'0.11.0-dev','platform':platform.system(),'os_release':platform.release(),'architecture':platform.machine(),'python':sys.version.split()[0]},indent=2))
+        z.writestr('system.json',json.dumps({'version':'0.11.0','platform':platform.system(),'os_release':platform.release(),'architecture':platform.machine(),'python':sys.version.split()[0]},indent=2))
         z.writestr('configuration.json',json.dumps({'cameras':cameras},indent=2,allow_nan=False))
         z.writestr('receiver-status.json',json.dumps(states,indent=2,allow_nan=False))
         rows=io.StringIO(); writer=csv.writer(rows); writer.writerow(['camera_id','sample_age_s','rtt_ms'])

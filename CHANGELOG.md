@@ -1,4 +1,6 @@
-# v0.11.0-dev (unreleased)
+# v0.11.0 — development pre-release (2026-11-29)
+
+- Local startup confirmed by the maintainer after correcting an indentation regression in the spoken-alert update. Full regression and physical acceptance tests remain outstanding; not production-approved.
 
 - Configurable alert sound, volume, spoken camera names followed by confirmed failure reasons, and local PCM WAV import.
 - Opt-in incoming OSC with allowlist and existing confirmation gates.
