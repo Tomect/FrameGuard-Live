@@ -1,3 +1,10 @@
+# v0.11.0-dev (unreleased)
+
+- Configurable alert sound, volume, spoken names and local PCM WAV import.
+- Opt-in incoming OSC with allowlist and existing confirmation gates.
+- Named show snapshots and camera templates, local RTT history graph, manual network checks and sanitised diagnostic ZIP.
+- AI-generated software disclosure. Full settings inheritance, audio device selection and extended history remain pending.
+
 # Change log
 
 ## v0.10.0 — development pre-release

@@ -1,4 +1,16 @@
-# FrameGuard Live v0.10.0 — development release
+# FrameGuard Live v0.11.0-dev — development release
+
+## AI-generated software
+
+**FrameGuard Live is an AI-generated application**, developed using OpenAI ChatGPT under the direction of TEC Team. Its source code, architecture, documentation and tests are AI-generated with human oversight. Independently verify suitability, security and reliability before use in live productions.
+
+## Operational integration preview
+
+This development branch adds selectable alert sounds (bundled tone, macOS system sounds, spoken camera names, or imported PCM WAV up to 1 MiB/15 seconds), and volume for afplay sounds. Save alert settings before testing; spoken alerts use macOS speech volume. Sound output remains the system default. Custom WAVs are stored locally and not included in configuration exports. Show library saves named snapshots and loads only while disarmed and global fallback reset; current show still autosaves to show.json. Templates retain monitoring settings, not source identities or OSC action addresses. Snapshots and templates are explicit saves, not linked autosave profiles. The local dashboard includes a five-minute RTT graph, manual network test, and sanitised diagnostics ZIP (no raw logs, names, addresses or OSC payloads). Remote features are unchanged.
+
+Incoming OSC is disabled by default. Enable locally with `./Launch\\ FrameGuard\\ Live.command --osc-listen 53010`. For LAN, specify `--osc-bind <Mac private IPv4> --osc-allow <sender IPv4>`; repeat allow for multiple hosts. Only exact source IPs and argument-free messages accepted. `/frameguard/arm`, `/frameguard/disarm`, `/frameguard/monitor/start`, `/frameguard/monitor/stop`, `/frameguard/audio/mute`, `/frameguard/audio/unmute`, `/frameguard/audio/ack`, `/frameguard/camera/<UUID>/arm|disarm|fail|restore|reset`, `/frameguard/global/restore`, `/frameguard/global/reset`. Commands requiring confirmation are rejected rather than bypassing it; use local GUI to confirm. UDP allowlisting is not cryptographic authentication; trusted isolated LAN only. No confirmation queue or response protocol yet.
+
+Deferred: per-event/per-camera sound overrides, independent output-device routing, full settings inheritance, linked autosave profiles, longer history and multi-metric charts, full diagnostic log export, remote physical validation. macOS playback and native NDI remain unverified for this release. CI must pass before merge.
 
 **Not production-approved.** Functional baseline: NDW-SRS-001 v1.0, 29 November 2026. This release renames the product, adds continuous network telemetry and extended loss diagnostics, and prepares the source for version control. It retains global fallback, optional LAN dashboard access, audio, thumbnails and video integrity.
 

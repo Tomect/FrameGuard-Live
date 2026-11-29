@@ -35,7 +35,7 @@ class Samples:
         if len(good)>=3 and avg>=c['net_latency']: reasons.append('High mean RTT')
         if len(diffs)>=3 and jitter>=c['net_jitter']: reasons.append('High RTT variation')
         if len(vals)>=2 and vals[-2:]==[None,None]: reasons.append('Consecutive ICMP timeouts')
-        return dict(samples=n,latest_ms=latest,mean_ms=avg,min_ms=min(good) if good else None,max_ms=max(good) if good else None,jitter_ms=jitter,loss_pct=loss,degraded=bool(reasons),reasons=reasons,window_seconds=300)
+        return dict(samples=n,latest_ms=latest,mean_ms=avg,min_ms=min(good) if good else None,max_ms=max(good) if good else None,jitter_ms=jitter,loss_pct=loss,degraded=bool(reasons),reasons=reasons,window_seconds=300,history=[{'age':round(now-t,2),'rtt':v} for t,v in self.values if now-t<=300])
 
 
 def port_status(ip,address):

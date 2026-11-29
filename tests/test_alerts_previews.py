@@ -18,7 +18,7 @@ class Features(unittest.TestCase):
         self.assertTrue(pred())
     def test_config_migration_and_validation(self):
         show=config.validate_show({'cameras':[{'name':'A','ip':'127.0.0.1'}]})
-        self.assertEqual(show['audio'],{'mode':'off','interval':10.})
+        self.assertEqual(show['audio'],{'mode':'off','interval':10.,'sound':'default','volume':100.})
         self.assertFalse(show['cameras'][0]['thumbnail_enabled'])
         self.assertTrue(show['cameras'][0]['audible'])
         for raw in [{'audio':{'mode':'invalid'}},{'audio':{'interval':0}},{'cameras':[{'name':'A','ip':'127.0.0.1','thumbnail_interval':0}]}]:

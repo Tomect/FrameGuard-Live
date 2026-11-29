@@ -23,7 +23,7 @@ class Controller:
         self.db.execute('CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY, stamp TEXT, show TEXT, camera TEXT, message TEXT)'); self.db.commit()
         self.show=config.validate_show(json.loads(self.path.read_text())) if self.path.exists() else config.validate_show({})
         self.global_active=False; self.global_latched=False; self.global_result='No action requested'; self.remote_info={}
-        self.alerts=Alerts(self.show['audio']); self.states={}; self.workers={}; self.threads=[]; self.closed=False
+        self.alerts=Alerts(self.show['audio'],self.dir); self.states={}; self.workers={}; self.threads=[]; self.closed=False
         with self.lock:
             for c in self.show['cameras']: self._start(c)
             self.log('','Application started — automatic actions disarmed')
@@ -99,7 +99,7 @@ class Controller:
                         if not was and s.inhibited: self.log(c['name'],'Automatic restoration inhibited: repeated failures')
                         self._evaluate_global()
                         self._automatic_actions(c,s,actions,previous_output)
-                        if 'failure' in actions and c['audible']: self.alerts.trigger(c['id'])
+                        if 'failure' in actions and c['audible']: self.alerts.trigger(c['id'],c['name'])
                         if s.health=='healthy': self.alerts.clear(c['id'])
                     # Diagnostic only: run after state transitions and OSC dispatch.
                     missing=(c['method']=='ndi' and not error and s.health=='failed'
