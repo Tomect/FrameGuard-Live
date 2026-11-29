@@ -143,3 +143,7 @@ Run `python3 -m unittest discover -s tests -v` from the project folder. See TEST
 ## Source repository preparation
 
 See [distribution checklist](docs/DISTRIBUTION.md), [Git setup](docs/GIT-RELEASE.md), [change log](CHANGELOG.md) and [contribution guidance](CONTRIBUTING.md). GitHub Actions verifies source without SDK binaries. Application licence and distribution authorisation remain pending. The source is maintained on GitHub. Public binary distribution remains unapproved.
+
+
+## Engineering documentation
+See [documentation index](docs/README.md), [recovered requirements](docs/requirements/SRS.md), [elicitation archive](docs/elicitation/2026-11-29-requirements-elicitation.md) and [AI development instructions](AGENTS.md). The original baseline remains authoritative; recovered summaries are not verbatim transcripts.

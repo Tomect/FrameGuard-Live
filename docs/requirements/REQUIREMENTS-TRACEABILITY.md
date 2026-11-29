@@ -1,0 +1,15 @@
+# Preliminary traceability
+Recovery IDs refer to SRS.md, not original requirement identifiers. Implementation indications are not verification claims.
+| Recovery IDs | Candidate implementation | Verification evidence / gap |
+|---|---|---|
+| REC-01–04,07–09 | config.py, controller.py, state.py, monitor.py, ndi.py | test_watchdog.py, test_ndi.py; physical timing and capacity pending |
+| REC-05,14,19 | ndi_probe/integrity.h, watchdog/index.html, network.py, alerts.py | test_integrity.py, test_network_stats.py, test_alerts_previews.py; physical checks pending |
+| REC-06 | state.py | test_watchdog.py; rerun v0.11 |
+| REC-10–11 | osc.py, incoming.py | test_iteration.py; response verification/retries pending |
+| REC-12,15 | controller.py, remote.py, remote.html | test_global_remote.py; physical remote and global fallback pending |
+| REC-13 | config.py, extras.py | test_iteration.py; inheritance, linked profiles and retention incomplete |
+| REC-16 | scripts/package-macos-runtime.sh, docs/DISTRIBUTION.md | native packaging and licence approval pending |
+| REC-17–18 | system-level acceptance | no complete evidence |
+| REC-20 | alerts.py, README.md, extras.py | spoken alert tests added; v0.11 suite pending |
+
+All paths under watchdog unless otherwise specified. Confirm exact implementation and test results during review; no full compliance claim.

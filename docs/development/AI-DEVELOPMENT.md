@@ -1,0 +1,3 @@
+# AI development and provenance
+FrameGuard Live is an AI-generated application developed using OpenAI ChatGPT under TEC Team direction. Requirements, architecture, implementation, documentation and tests have been developed with AI assistance and human oversight. AI-generated output can contain defects, as demonstrated by the v0.11 spoken-alert indentation regression. Independent verification is required before live use.
+Human direction and approval must be recorded separately from AI proposals. Git commits preserve changes; elicitation records preserve rationale. Do not claim exact transcripts, test execution or human review unless evidence exists.
