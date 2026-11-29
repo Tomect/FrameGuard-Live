@@ -10,29 +10,33 @@ class Alerts:
     def __init__(self,settings,directory=None):
         self.lock=threading.RLock(); self.settings=dict(settings); self.active=set(); self.muted=False
         self.pending=False; self.test=False; self.next_due=0.; self.error=''; self.stop=threading.Event()
-        self.directory=Path(directory) if directory else None; self.names={}
+        self.directory=Path(directory) if directory else None; self.names={}; self.reasons={}
         self.thread=threading.Thread(target=self._run,daemon=True,name='audio-alerts'); self.thread.start()
 
     def configure(self,settings):
         with self.lock:
             if self.settings!=settings:
                 self.settings=dict(settings); self.pending=False; self.next_due=0.
-                if settings['mode']=='off': self.active.clear()
+                if settings['mode']=='off': self.active.clear(); self.names.clear(); self.reasons.clear()
 
-    def trigger(self,id,name=None):
+    def trigger(self,id,name=None,reason=None):
         with self.lock:
             if self.settings['mode']=='off': return
-            self.active.add(id); self.names[id]=name or id
+            self.active.add(id); self.names[id]=name or id; self.reasons[id]=reason or 'Signal unavailable'
             if not self.muted: self.pending=True
+
+    def update_reason(self,id,reason):
+        with self.lock:
+            if id in self.active and reason: self.reasons[id]=reason
 
     def clear(self,id):
         with self.lock:
-            self.active.discard(id); self.names.pop(id,None)
+            self.active.discard(id); self.names.pop(id,None); self.reasons.pop(id,None)
             if not self.active: self.pending=False
 
     def command(self,action):
         with self.lock:
-            if action=='ack': self.active.clear(); self.names.clear(); self.pending=False
+            if action=='ack': self.active.clear(); self.names.clear(); self.reasons.clear(); self.pending=False
             elif action=='mute': self.muted=True; self.pending=False; self.test=False
             elif action=='unmute': self.muted=False; self.next_due=0.
             elif action=='test':
@@ -69,8 +73,14 @@ class Alerts:
         sound=self.settings.get('sound','default')
         volume=self.settings.get('volume',100)
         if sound=='spoken':
-            names=', '.join(self.names.get(i,i)[:100] for i in sorted(self.active)[:3])
-            return ['/usr/bin/say','FrameGuard alert test' if testing else 'Camera failure: '+(names or 'unknown camera')]
+            if testing: return ['/usr/bin/say','FrameGuard alert test. Example camera: N D I signal lost.']
+            modes={'Missing NDI frames':'N D I signal lost','IP unreachable':'IP address unreachable','Black video':'Black video detected','Frozen video':'Frozen video detected','Black video + Frozen video':'Black and frozen video detected','Video integrity data unavailable':'Video integrity data unavailable','Signal unavailable':'Signal unavailable'}
+            messages=[]
+            for i in sorted(self.active):
+                name=self.names.get(i,i)[:100]
+                reason=self.reasons.get(i,'Signal unavailable')
+                messages.append(name+': '+modes.get(reason,'Signal unavailable')+'.')
+            return ['/usr/bin/say',' '.join(messages) or 'Camera failure: unknown camera.']
         if sound in ('Glass','Ping','Basso','Sosumi'):
             path=Path('/System/Library/Sounds')/(sound+'.aiff')
         elif sound.startswith('custom:'):

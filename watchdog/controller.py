@@ -99,7 +99,8 @@ class Controller:
                         if not was and s.inhibited: self.log(c['name'],'Automatic restoration inhibited: repeated failures')
                         self._evaluate_global()
                         self._automatic_actions(c,s,actions,previous_output)
-                        if 'failure' in actions and c['audible']: self.alerts.trigger(c['id'],c['name'])
+                        if 'failure' in actions and c['audible']: self.alerts.trigger(c['id'],c['name'],s.failure_reason)
+                         elif s.health=='failed' and old_reason!=s.failure_reason: self.alerts.update_reason(c['id'],s.failure_reason)
                         if s.health=='healthy': self.alerts.clear(c['id'])
                     # Diagnostic only: run after state transitions and OSC dispatch.
                     missing=(c['method']=='ndi' and not error and s.health=='failed'
