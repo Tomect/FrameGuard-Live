@@ -1,0 +1,70 @@
+test_armed_failure_audio_independent_of_osc (test_alerts_previews.Features.test_armed_failure_audio_independent_of_osc) ... ok
+test_config_migration_and_validation (test_alerts_previews.Features.test_config_migration_and_validation) ... ok
+test_once_ack_mute_and_test (test_alerts_previews.Features.test_once_ack_mute_and_test) ... ok
+test_png_pixels_and_invalid_data (test_alerts_previews.Features.test_png_pixels_and_invalid_data) ... ok
+test_repeat_and_clear (test_alerts_previews.Features.test_repeat_and_clear) ... ok
+test_thumbnail_endpoint_and_expiry (test_alerts_previews.Features.test_thumbnail_endpoint_and_expiry) ... ok
+test_count_suppression_and_manual_rearm (test_global_remote.GlobalTests.test_count_suppression_and_manual_rearm) ... ok
+test_defaults_and_validation (test_global_remote.GlobalTests.test_defaults_and_validation) ... ok
+test_manual_action_and_no_replay (test_global_remote.GlobalTests.test_manual_action_and_no_replay) ... ok
+test_no_restore_command_and_reset_guard (test_global_remote.GlobalTests.test_no_restore_command_and_reset_guard) ... ok
+test_percentage_and_disarmed_excluded (test_global_remote.GlobalTests.test_percentage_and_disarmed_excluded) ... ok
+test_restart_fresh_latch (test_global_remote.GlobalTests.test_restart_fresh_latch) ... ok
+test_send_error_latches_and_restore_error_retains_active (test_global_remote.GlobalTests.test_send_error_latches_and_restore_error_retains_active) ... ok
+test_authenticated_actions_csrf_and_config_denial (test_global_remote.RemoteTests.test_authenticated_actions_csrf_and_config_denial) ... ok
+test_disabled_login_and_rate_limit (test_global_remote.RemoteTests.test_disabled_login_and_rate_limit) ... ok
+test_read_only_and_redaction (test_global_remote.RemoteTests.test_read_only_and_redaction) ... ok
+test_defaults_and_validation (test_integrity.IntegrityTests.test_defaults_and_validation) ... ok
+test_flash_window_and_new_episode (test_integrity.IntegrityTests.test_flash_window_and_new_episode) ... ok
+test_independent_thresholds_and_or (test_integrity.IntegrityTests.test_independent_thresholds_and_or) ... ok
+test_native_pixel_algorithm (test_integrity.IntegrityTests.test_native_pixel_algorithm) ... ok
+test_native_protocol_and_preview_on_content_failure (test_integrity.IntegrityTests.test_native_protocol_and_preview_on_content_failure) ... ok
+test_no_double_timeout_and_recovery (test_integrity.IntegrityTests.test_no_double_timeout_and_recovery) ... ok
+test_snapshot_flash_and_failed_preview (test_integrity.IntegrityTests.test_snapshot_flash_and_failed_preview) ... ok
+test_discovery_updates_disarmed_not_armed (test_ndi.NativeTests.test_discovery_updates_disarmed_not_armed) ... ok
+test_legacy_and_native_config (test_ndi.NativeTests.test_legacy_and_native_config) ... ok
+test_missing_helper_no_ip_substitution (test_ndi.NativeTests.test_missing_helper_no_ip_substitution) ... ok
+test_native_subprocess_protocol (test_ndi.NativeTests.test_native_subprocess_protocol) ... ok
+test_report_and_address (test_ndi.NativeTests.test_report_and_address) ... ok
+test_rotation_sequence_one_episode (test_ndi.NativeTests.test_rotation_sequence_one_episode) ... ok
+test_scan_http (test_ndi.NativeTests.test_scan_http) ... ok
+test_black_frame_only_does_not_ping (test_network_diagnostics.NetworkDiagnosticsTests.test_black_frame_only_does_not_ping) ... ok
+test_late_ping_cannot_overwrite_recovered_state (test_network_diagnostics.NetworkDiagnosticsTests.test_late_ping_cannot_overwrite_recovered_state) ... ok
+test_missing_address (test_network_diagnostics.NetworkDiagnosticsTests.test_missing_address) ... ok
+test_ping_error_does_not_change_health (test_network_diagnostics.NetworkDiagnosticsTests.test_ping_error_does_not_change_health) ... ok
+test_reachable_is_not_healthy_and_does_not_delay_osc (test_network_diagnostics.NetworkDiagnosticsTests.test_reachable_is_not_healthy_and_does_not_delay_osc) ... ok
+test_remote_redacts_ip_and_error (test_network_diagnostics.NetworkDiagnosticsTests.test_remote_redacts_ip_and_error) ... ok
+test_repeat_change_while_disarmed (test_network_diagnostics.NetworkDiagnosticsTests.test_repeat_change_while_disarmed) ... ok
+test_consecutive_timeouts_and_latency (test_network_stats.StatsTests.test_consecutive_timeouts_and_latency) ... ok
+test_dashboard_expand_logic (test_network_stats.StatsTests.test_dashboard_expand_logic) ... ok
+test_extra_checks_do_not_change_camera_state (test_network_stats.StatsTests.test_extra_checks_do_not_change_camera_state) ... ok
+test_loss_checks_shared_scan_and_exact_endpoint (test_network_stats.StatsTests.test_loss_checks_shared_scan_and_exact_endpoint) ... ok
+test_migration_preserves_original_and_logs (test_network_stats.StatsTests.test_migration_preserves_original_and_logs) ... ok
+test_ping_parsing (test_network_stats.StatsTests.test_ping_parsing) ... ok
+test_regular_statistics_and_remote_redaction (test_network_stats.StatsTests.test_regular_statistics_and_remote_redaction) ... ok
+test_rolling_statistics_and_degradation (test_network_stats.StatsTests.test_rolling_statistics_and_degradation) ... ok
+test_route_parser (test_network_stats.StatsTests.test_route_parser) ... ok
+test_validation (test_network_stats.StatsTests.test_validation) ... ok
+test_http_persistence_and_security (test_watchdog.Integration.test_http_persistence_and_security) ... ok
+test_osc_datagram (test_watchdog.Integration.test_osc_datagram) ... ok
+test_osc_types (test_watchdog.Integration.test_osc_types) ... ok
+test_validation (test_watchdog.Integration.test_validation) ... ok
+test_auto_restore_disabled (test_watchdog.StateTests.test_auto_restore_disabled) ... ok
+test_disarm_exception (test_watchdog.StateTests.test_disarm_exception) ... ok
+test_disarmed_health_and_arm_timeout (test_watchdog.StateTests.test_disarmed_health_and_arm_timeout) ... ok
+test_flapping (test_watchdog.StateTests.test_flapping) ... ok
+test_force_restore_while_failed (test_watchdog.StateTests.test_force_restore_while_failed) ... ok
+test_initially_disconnected (test_watchdog.StateTests.test_initially_disconnected) ... ok
+test_isolation (test_watchdog.StateTests.test_isolation) ... ok
+test_manual_restore_retains_history (test_watchdog.StateTests.test_manual_restore_retains_history) ... ok
+test_recovery_and_amber (test_watchdog.StateTests.test_recovery_and_amber) ... ok
+test_reset_independent (test_watchdog.StateTests.test_reset_independent) ... ok
+test_transient_failure (test_watchdog.StateTests.test_transient_failure) ... ok
+
+----------------------------------------------------------------------
+Ran 62 tests in 13.321s
+
+OK
+
+v0.10.0: 52 existing regression tests + 10 new tests passed. New coverage: rolling statistics, loss and RTT warnings, validation, ping parsing, shared discovery cache and endpoint selection, route parsing, migration, remote redaction, nonblocking diagnostics and UI auto-expansion logic (Node.js).
+Python compileall, JavaScript syntax (both dashboards), shell syntax passed. GitHub CI workflow not executed. No macOS NDI SDK, Apple Silicon runtime packaging, actual Mac ICMP/route, Safari/iOS, remote LAN or QLab integration verification performed. Browser UI logic exercised in Node, not a real browser.

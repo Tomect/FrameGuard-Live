@@ -1,0 +1,22 @@
+# Change log
+
+## v0.10.0 — development pre-release
+- Rename product to FrameGuard Live; migrate old configuration and SQLite logs once, retaining original data.
+- Periodic per-camera ICMP RTT, mean/min/max, RTT variation and loss over a rolling five-minute window. Configurable interval and thresholds, independent warnings.
+- On missing frames: immediate ping, shared cached NDI rediscovery, advertised endpoint TCP connection check and macOS route/next-hop assessment. No automatic source reassignment or show actions from diagnostics.
+- Expandable diagnostics on both dashboards; auto-open on degradation or failure; manual collapse respected until severity increases.
+- Repository preparation: tests workflow, ignore rules, security and contribution guidance, distribution checklist and local runtime staging script.
+- Retains v0.9.1 features. Public release and licensing not yet approved.
+
+## v0.9.1
+- Asynchronous IP checks after NDI loss.
+## v0.9
+- Global fallback and optional remote dashboard.
+## v0.8
+- Black/frozen frame checks and 30-second new-failure indication.
+## v0.7
+- Audible alerts and previews.
+## v0.6
+- NDI discovery and monitoring integration.
+## v0.5
+- Multi-camera monitoring and browser dashboard.
