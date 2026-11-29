@@ -18,7 +18,7 @@ class Features(unittest.TestCase):
         self.assertTrue(pred())
     def test_config_migration_and_validation(self):
         show=config.validate_show({'cameras':[{'name':'A','ip':'127.0.0.1'}]})
-        self.assertEqual(show['audio'],{'mode':'off','interval':10.})
+        self.assertEqual(show['audio'],{'mode':'off','interval':10.,'sound':'default','volume':100.})
         self.assertFalse(show['cameras'][0]['thumbnail_enabled'])
         self.assertTrue(show['cameras'][0]['audible'])
         for raw in [{'audio':{'mode':'invalid'}},{'audio':{'interval':0}},{'cameras':[{'name':'A','ip':'127.0.0.1','thumbnail_interval':0}]}]:
@@ -40,6 +40,26 @@ class Features(unittest.TestCase):
                 a.command('unmute');time.sleep(.2);self.assertEqual(len(plays),1);a.command('test');self.wait(lambda:len(plays)==2)
                 a.command('mute');self.wait(lambda:plays[-1].poll() is not None)
             finally:a.close()
+    def test_spoken_failure_reasons(self):
+        with patch('watchdog.alerts.subprocess.Popen',return_value=FakePlayback()):
+            a=Alerts({'mode':'repeat','interval':2,'sound':'spoken'})
+            try:
+                with a.lock:
+                    a.trigger('A','Stage left','Missing NDI frames')
+                    a.trigger('B','Stage right','Black video + Frozen video')
+                    a.trigger('C','Band','IP unreachable')
+                    a.trigger('D','Wide','Video integrity data unavailable')
+                    spoken=a.playback_command()[2]
+                    self.assertEqual(spoken,'Stage left: N D I signal lost. Stage right: Black and frozen video detected. Band: IP address unreachable. Wide: Video integrity data unavailable.')
+                    a.pending=False
+                    a.update_reason('A','Frozen video')
+                    self.assertIn('Stage left: Frozen video detected.',a.playback_command()[2])
+                    self.assertFalse(a.pending)
+                    a.clear('B'); self.assertNotIn('Stage right',a.playback_command()[2])
+                    a.command('ack'); a.update_reason('A','Black video')
+                    self.assertEqual(a.reasons,{})
+                    self.assertEqual(a.playback_command(True)[2],'FrameGuard alert test. Example camera: N D I signal lost.')
+            finally: a.close()
     def test_repeat_and_clear(self):
         plays=[]
         def play(*a,**k): p=FakePlayback();p.returncode=0;plays.append(p);return p

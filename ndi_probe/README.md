@@ -1,3 +1,5 @@
+**AI-generated software:** FrameGuard Live and its native helper were generated using OpenAI ChatGPT under TEC Team direction; verify independently before use.
+
 # WP-00 – native NDI feasibility probe
 
 Native receiver used by FrameGuard Live; the independent scan/monitor modes cannot send OSC. No NDI SDK binaries are included. Requires Apple Silicon, Xcode Command Line Tools (`xcode-select --install`) and the official [NDI SDK](https://ndi.video/for-developers/ndi-sdk/download/). Review its licence before use/distribution. The SDK headers and library were not available in the development environment, so compilation and runtime behaviour are unverified.

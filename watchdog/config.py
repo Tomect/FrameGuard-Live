@@ -1,4 +1,4 @@
-import ipaddress, json, math, os, tempfile, uuid
+import ipaddress, json, math, os, tempfile, uuid, re
 from pathlib import Path
 from .osc import packet
 
@@ -65,7 +65,11 @@ def validate_show(raw):
     if mode not in ('off','once','repeat'): raise ValueError('Invalid alert mode')
     interval=float(audio.get('interval',10))
     if not math.isfinite(interval) or not 2<=interval<=120: raise ValueError('Alert repeat interval must be 2–120 seconds')
-    return {'schema_version':1,'name':name,'cameras':cams,'audio':{'mode':mode,'interval':interval},'global_fallback':validate_global(raw.get('global_fallback',{}))}
+    sound=audio.get('sound','default')
+    if not isinstance(sound,str) or not (sound in ('default','Glass','Ping','Basso','Sosumi','spoken') or re.fullmatch(r'custom:[a-f0-9]{64}',sound)): raise ValueError('Invalid alert sound')
+    volume=float(audio.get('volume',100))
+    if not math.isfinite(volume) or not 0<=volume<=100: raise ValueError('Volume must be 0–100')
+    return {'schema_version':1,'name':name,'cameras':cams,'audio':{'mode':mode,'interval':interval,'sound':sound,'volume':volume},'global_fallback':validate_global(raw.get('global_fallback',{}))}
 
 def save(path, data):
     path=Path(path); path.parent.mkdir(parents=True,exist_ok=True)

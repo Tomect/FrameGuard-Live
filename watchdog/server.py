@@ -5,6 +5,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from .controller import Controller
 from .remote import RemoteAccess
+from . import extras
+from .incoming import IncomingOSC
 
 HTML=Path(__file__).with_name('index.html')
 REMOTE_HTML=Path(__file__).with_name('remote.html')
@@ -73,7 +75,11 @@ def make_server(controller,port=8080,bind='127.0.0.1',remote=None):
                         with controller.lock: controller.alert_command(a); controller.log('',f'Remote operator {self.client_address[0]}: audio {a}')
                     else: return self.respond(403,{'error':'Remote configuration and test commands are not permitted'})
                     return self.respond(200,{'ok':True})
-                if self.path=='/api/config': controller.commit(data['show'],data.get('confirmed') is True)
+                if self.path=='/api/library': return self.respond(200,extras.library(controller,data))
+                elif self.path=='/api/sound': return self.respond(200,extras.import_sound(controller.dir,data['content']))
+                elif self.path=='/api/diagnostics': return self.respond(200,extras.diagnostic_zip(controller),'application/zip')
+                elif self.path=='/api/network/test': return self.respond(200,extras.manual_test(controller,data['id']))
+                elif self.path=='/api/config': controller.commit(data['show'],data.get('confirmed') is True)
                 elif self.path=='/api/ndi/scan': return self.respond(200,controller.discover())
                 elif self.path=='/api/alerts': controller.alert_command(data['action'])
                 elif self.path=='/api/action': controller.command(data['action'],data.get('id'),data.get('confirmed') is True)
@@ -105,7 +111,7 @@ def migrate_legacy(target,legacy=None):
         if temp.exists(): shutil.rmtree(temp)
 
 def main():
-    p=argparse.ArgumentParser(); p.add_argument('--port',type=int,default=8080); p.add_argument('--data-dir',type=Path,default=None); p.add_argument('--no-browser',action='store_true'); p.add_argument('--remote-ip',help='Explicit private IPv4 address of this Mac on trusted show LAN'); p.add_argument('--remote-control',action='store_true',help='Prompt for a session-only operator password'); p.add_argument('--remote-previews',action='store_true',help='Share enabled thumbnails with all LAN viewers'); a=p.parse_args()
+    p=argparse.ArgumentParser(); p.add_argument('--port',type=int,default=8080); p.add_argument('--data-dir',type=Path,default=None); p.add_argument('--no-browser',action='store_true'); p.add_argument('--remote-ip',help='Explicit private IPv4 address of this Mac on trusted show LAN'); p.add_argument('--remote-control',action='store_true',help='Prompt for a session-only operator password'); p.add_argument('--remote-previews',action='store_true',help='Share enabled thumbnails with all LAN viewers'); p.add_argument('--osc-listen',type=int,default=0,help='Incoming OSC UDP port; 0 disables'); p.add_argument('--osc-bind',default='127.0.0.1'); p.add_argument('--osc-allow',action='append',default=[],help='Allowed source IPv4; repeat for each host'); a=p.parse_args()
     if (a.remote_control or a.remote_previews) and not a.remote_ip: p.error('--remote-ip required')
     if a.remote_ip:
         try: addr=ipaddress.IPv4Address(a.remote_ip)
@@ -119,21 +125,25 @@ def main():
     if a.data_dir is None:
         a.data_dir=default_data_dir()
         if migrate_legacy(a.data_dir): print('Copied previous application configuration and logs. Original retained.',flush=True)
-    c=Controller(a.data_dir); remote_server=None; server=None
+    c=Controller(a.data_dir); remote_server=None; server=None; incoming=None
     try:
+        if a.osc_listen:
+            incoming=IncomingOSC(c,a.osc_bind,a.osc_listen,a.osc_allow)
+            print(f'Incoming OSC: {a.osc_bind}:{incoming.port}',flush=True)
         server=make_server(c,a.port); url=f'http://127.0.0.1:{server.server_port}'
         if a.remote_ip:
             remote_server=make_server(c,server.server_port,a.remote_ip,RemoteAccess(password,a.remote_previews)); remote_url=f'http://{a.remote_ip}:{server.server_port}'
             c.remote_info={'url':remote_url,'control':a.remote_control,'previews':a.remote_previews}
             threading.Thread(target=remote_server.serve_forever,daemon=True).start()
             print(f'UNENCRYPTED trusted LAN dashboard: {remote_url} | operator login: {a.remote_control} | shared previews: {a.remote_previews}',flush=True)
-        print(f'FrameGuard Live v0.10.0 | {url}\nData: {a.data_dir}\nCtrl+C to stop. All automatic actions start disarmed.',flush=True)
+        print(f'FrameGuard Live v0.11.0 | {url}\nData: {a.data_dir}\nCtrl+C to stop. All automatic actions start disarmed.',flush=True)
         if not a.no_browser: threading.Timer(.5,lambda:webbrowser.open(url)).start()
         try: server.serve_forever()
         except KeyboardInterrupt: pass
     finally:
         if remote_server: remote_server.shutdown(); remote_server.server_close()
         if server: server.server_close()
+        if incoming: incoming.close()
         c.close()
 
 if __name__=='__main__': main()

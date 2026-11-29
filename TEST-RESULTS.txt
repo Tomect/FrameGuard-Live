@@ -1,3 +1,9 @@
+FrameGuard Live v0.11.0 — verification record (2026-11-29)
+Local startup: confirmed by maintainer after commit 12c7a08.
+Full automated regression suite: NOT YET RUN for v0.11.0.
+Physical acceptance tests, including remote dashboard: PENDING.
+The following retained results are historical v0.10.0 evidence only; they do not establish that v0.11.0 passes.
+
 test_armed_failure_audio_independent_of_osc (test_alerts_previews.Features.test_armed_failure_audio_independent_of_osc) ... ok
 test_config_migration_and_validation (test_alerts_previews.Features.test_config_migration_and_validation) ... ok
 test_once_ack_mute_and_test (test_alerts_previews.Features.test_once_ack_mute_and_test) ... ok

@@ -1,16 +1,28 @@
-# FrameGuard Live v0.10.0 — development release
+# FrameGuard Live v0.11.0 — development release
+
+## AI-generated software
+
+**FrameGuard Live is an AI-generated application**, developed using OpenAI ChatGPT under the direction of TEC Team. Its source code, architecture, documentation and tests are AI-generated with human oversight. Independently verify suitability, security and reliability before use in live productions.
+
+## Operational integration preview
+
+This development branch adds selectable alert sounds (bundled tone, macOS system sounds, spoken camera names followed by the confirmed failure mode, or imported PCM WAV up to 1 MiB/15 seconds), and volume for afplay sounds. Save alert settings before testing; spoken alerts use macOS speech volume. Each active camera is announced separately with its confirmed failure reason (e.g. “Stage left: NDI signal lost”, “Stage right: Black video detected”). Repeating announcements use the latest confirmed reason; a reason change alone does not trigger a new alert or OSC action. Acknowledged/recovered cameras are removed from announcements. Sound output remains the system default. Custom WAVs are stored locally and not included in configuration exports. Show library saves named snapshots and loads only while disarmed and global fallback reset; current show still autosaves to show.json. Templates retain monitoring settings, not source identities or OSC action addresses. Snapshots and templates are explicit saves, not linked autosave profiles. The local dashboard includes a five-minute RTT graph, manual network test, and sanitised diagnostics ZIP (no raw logs, names, addresses or OSC payloads). Remote features are unchanged.
+
+Incoming OSC is disabled by default. Enable locally with `./Launch\\ FrameGuard\\ Live.command --osc-listen 53010`. For LAN, specify `--osc-bind <Mac private IPv4> --osc-allow <sender IPv4>`; repeat allow for multiple hosts. Only exact source IPs and argument-free messages accepted. `/frameguard/arm`, `/frameguard/disarm`, `/frameguard/monitor/start`, `/frameguard/monitor/stop`, `/frameguard/audio/mute`, `/frameguard/audio/unmute`, `/frameguard/audio/ack`, `/frameguard/camera/<UUID>/arm|disarm|fail|restore|reset`, `/frameguard/global/restore`, `/frameguard/global/reset`. Commands requiring confirmation are rejected rather than bypassing it; use local GUI to confirm. UDP allowlisting is not cryptographic authentication; trusted isolated LAN only. No confirmation queue or response protocol yet.
+
+Deferred: per-event/per-camera sound overrides, independent output-device routing, full settings inheritance, linked autosave profiles, longer history and multi-metric charts, full diagnostic log export, remote physical validation. macOS playback and native NDI remain unverified for this release. Local startup has been confirmed by the maintainer following the indentation correction. The full regression suite and physical acceptance tests for v0.11.0 have not yet been completed. This is a development pre-release, not a production-approved release.
 
 **Not production-approved.** Functional baseline: NDW-SRS-001 v1.0, 29 November 2026. This release renames the product, adds continuous network telemetry and extended loss diagnostics, and prepares the source for version control. It retains global fallback, optional LAN dashboard access, audio, thumbnails and video integrity.
 
 ## Upgrade on Apple Silicon macOS
 
 1. Stop the previous version in Terminal with Ctrl+C. Export your configuration first if desired. Keep the old folder intact.
-2. Extract this ZIP to `~/Downloads/frameguard-live-v0.10.0`. On first launch, the old `NDI Watchdog` data directory is copied to `FrameGuard Live` if the new directory does not already exist. The original is retained; stop the previous version first. existing cameras retain their monitoring method, names, IDs, OSC commands and timing settings. All actions start disarmed. Do not run two instances against the same directory.
+2. Extract this ZIP to `~/Downloads/frameguard-live-v0.11.0`. On first launch, the old `NDI Watchdog` data directory is copied to `FrameGuard Live` if the new directory does not already exist. The original is retained; stop the previous version first. existing cameras retain their monitoring method, names, IDs, OSC commands and timing settings. All actions start disarmed. Do not run two instances against the same directory.
 3. Double-click **Launch FrameGuard Live.command**. The launcher selects Python 3.10+ (prefers Homebrew 3.13) and builds the helper locally if needed. The official macOS NDI SDK must already be installed for the native features. No pip packages are required.
 4. If the launcher fails or macOS refuses to open it, use Terminal:
 
 ```bash
-cd ~/Downloads/frameguard-live-v0.10.0
+cd ~/Downloads/frameguard-live-v0.11.0
 ./ndi_probe/build.sh
 /opt/homebrew/bin/python3.13 -m watchdog.server
 ```
@@ -52,7 +64,7 @@ Use a test workspace and separate global cues that are intentionally designed to
 Remote access is disabled by default. The ordinary launcher binds only to `127.0.0.1`. To enable it, stop the current instance and double-click **Launch Remote Dashboard.command**. Enter the Mac's private IPv4 address on the show network (not the camera's address). Choose whether to enable operator control and share previews; both default to no. The launcher starts a separate LAN listener on the specified interface, with the same port as localhost. If control is enabled, enter a unique session password of 12–256 characters twice in Terminal (not echoed). Alternatively:
 
 ```bash
-cd ~/Downloads/frameguard-live-v0.10.0
+cd ~/Downloads/frameguard-live-v0.11.0
 # Replace the example with the monitoring Mac's IPv4 address:
 ./Launch\ FrameGuard\ Live.command --remote-ip 192.168.1.100
 # Optional operator control and shared thumbnails:
@@ -126,8 +138,8 @@ The v0.5 probe's `p_ndi_recv_name` correction is included. The original scan and
 
 ## Verification and limitations
 
-Run `python3 -m unittest discover -s tests -v` from the project folder. See TEST-RESULTS.txt. Tests use simulated helper output and actual local OSC/HTTP sockets; original probe was validated by the user on macOS, but the thumbnail mode, integrated browser UI, LAN dashboard and audible playback have not been tested on macOS. The development environment has no official NDI SDK. The source archive requires local helper compilation. The optional local runtime staging script is unverified on macOS. No verified eight-NDI-camera capacity, QLab concurrent bandwidth or timing evidence. Frame rate is an estimate, not a measured source bitrate. Black/frozen analysis is optional; synthetic pixel and simulated receiver tests pass, but actual SDK pixel capture and threshold calibration remain unverified. No incoming OSC, verification/retries, HTTPS, settings inheritance, full profile management, retention, update check or public distribution licence. Global fallback and remote access are implemented but require real QLab, Safari/iOS and LAN acceptance testing. No silent IP fallback. Use orientation lock where feasible. Do not deploy in a live show before rehearsal testing.
+Run `python3 -m unittest discover -s tests -v` from the project folder. See TEST-RESULTS.txt. Tests use simulated helper output and actual local OSC/HTTP sockets; original probe was validated by the user on macOS, but the thumbnail mode, integrated browser UI, LAN dashboard and audible playback have not been tested on macOS. The development environment has no official NDI SDK. The source archive requires local helper compilation. The optional local runtime staging script is unverified on macOS. No verified eight-NDI-camera capacity, QLab concurrent bandwidth or timing evidence. Frame rate is an estimate, not a measured source bitrate. Black/frozen analysis is optional; synthetic pixel and simulated receiver tests pass, but actual SDK pixel capture and threshold calibration remain unverified. Incoming OSC is experimental; OSC verification/retries, HTTPS, settings inheritance, full profile management, retention, update check and public distribution licence remain outstanding. Global fallback and remote access are implemented but require real QLab, Safari/iOS and LAN acceptance testing. No silent IP fallback. Use orientation lock where feasible. Do not deploy in a live show before rehearsal testing.
 
 ## Source repository preparation
 
-See [distribution checklist](docs/DISTRIBUTION.md), [Git setup](docs/GIT-RELEASE.md), [change log](CHANGELOG.md) and [contribution guidance](CONTRIBUTING.md). GitHub Actions verifies source without SDK binaries. Application licence and distribution authorisation remain pending. No public repository has been created.
+See [distribution checklist](docs/DISTRIBUTION.md), [Git setup](docs/GIT-RELEASE.md), [change log](CHANGELOG.md) and [contribution guidance](CONTRIBUTING.md). GitHub Actions verifies source without SDK binaries. Application licence and distribution authorisation remain pending. The source is maintained on GitHub. Public binary distribution remains unapproved.

@@ -1,3 +1,12 @@
+# v0.11.0 — development pre-release (2026-11-29)
+
+- Local startup confirmed by the maintainer after correcting an indentation regression in the spoken-alert update. Full regression and physical acceptance tests remain outstanding; not production-approved.
+
+- Configurable alert sound, volume, spoken camera names followed by confirmed failure reasons, and local PCM WAV import.
+- Opt-in incoming OSC with allowlist and existing confirmation gates.
+- Named show snapshots and camera templates, local RTT history graph, manual network checks and sanitised diagnostic ZIP.
+- AI-generated software disclosure. Full settings inheritance, audio device selection and extended history remain pending.
+
 # Change log
 
 ## v0.10.0 — development pre-release
