@@ -40,7 +40,11 @@ fi
   ${ICON_ARGS[@]+"${ICON_ARGS[@]}"} \
   --paths "$ROOT" --distpath "$STAGE/dist" --workpath "$STAGE/work" --specpath "$STAGE" \
   --add-data "$ROOT/watchdog/index.html:watchdog" --add-data "$ROOT/watchdog/remote.html:watchdog" \
-  --add-data "$ROOT/watchdog/alert.wav:watchdog" "$ROOT/macos/desktop.py"
+  --add-data "$ROOT/watchdog/alert.wav:watchdog" \
+  --add-data "$ROOT/assets/branding/frameguard-live-horizontal-white.png:assets/branding" \
+  --add-data "$ROOT/assets/branding/frameguard-live-icon-32.png:assets/branding" \
+  --add-data "$ROOT/assets/branding/frameguard-live-icon-256.png:assets/branding" \
+  "$ROOT/macos/desktop.py"
 APP="$STAGE/dist/FrameGuard Live.app"
 RES="$APP/Contents/Resources"
 mkdir -p "$RES/licenses" "$APP/Contents/Helpers"

@@ -111,6 +111,10 @@ def self_test(require_ndi=False):
             with urllib.request.urlopen(session.url+'/api/status',timeout=5) as response:
                 status=json.load(response)
                 assert status['states']==[] and not status['global']['latched']
+            for route in ('/branding/logo.png','/favicon.png','/apple-touch-icon.png'):
+                with urllib.request.urlopen(session.url+route,timeout=5) as response:
+                    assert response.headers.get_content_type()=='image/png'
+                    assert response.read(8)==b'\x89PNG\r\n\x1a\n'
             from watchdog.alerts import SOUND
             assert SOUND.is_file()
             if require_ndi:

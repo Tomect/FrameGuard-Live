@@ -20,6 +20,10 @@ trap 'rm -rf "$STAGE"' EXIT
 PKG="$STAGE/FrameGuard-Live-v${VERSION}-macos-arm64"
 mkdir -p "$PKG/ndi_probe/lib" "$PKG/licenses" "$PKG/docs"
 cp -R watchdog "$PKG/"
+mkdir -p "$PKG/assets/branding"
+for asset in frameguard-live-horizontal-white.png frameguard-live-icon-32.png frameguard-live-icon-256.png; do
+  cp "assets/branding/$asset" "$PKG/assets/branding/"
+done
 find "$PKG/watchdog" -type d -name __pycache__ -prune -exec rm -rf {} +
 cp 'Launch FrameGuard Live.command' 'Launch Remote Dashboard.command' README.md "$PKG/"
 cp ndi_probe/ndi_probe "$PKG/ndi_probe/"

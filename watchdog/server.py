@@ -11,6 +11,14 @@ from .instance import InstanceLock
 
 HTML=Path(__file__).with_name('index.html')
 REMOTE_HTML=Path(__file__).with_name('remote.html')
+BRANDING=Path(__file__).resolve().parent.parent/'assets'/'branding'
+# Public, immutable-purpose assets only; never map an arbitrary URL to disk.
+BRAND_ROUTES={
+    '/branding/logo.png':'frameguard-live-horizontal-white.png',
+    '/favicon.png':'frameguard-live-icon-32.png',
+    '/favicon.ico':'frameguard-live-icon-32.png',
+    '/apple-touch-icon.png':'frameguard-live-icon-256.png',
+}
 
 def make_server(controller,port=8080,bind='127.0.0.1',remote=None):
     class Handler(BaseHTTPRequestHandler):
@@ -39,6 +47,10 @@ def make_server(controller,port=8080,bind='127.0.0.1',remote=None):
         def do_GET(self):
             if not self.host_ok(): return self.respond(403,{'error':'Invalid host'})
             if self.path=='/': return self.respond(200,(REMOTE_HTML if remote else HTML).read_bytes(),'text/html; charset=utf-8')
+            if self.path in BRAND_ROUTES:
+                try: data=(BRANDING/BRAND_ROUTES[self.path]).read_bytes()
+                except OSError: return self.respond(404,{'error':'Branding asset unavailable'})
+                return self.respond(200,data,'image/png','public, max-age=3600')
             if self.path=='/api/status': return self.respond(200,self.remote_status() if remote else controller.snapshot())
             m=re.fullmatch(r'/api/thumbnail/([a-f0-9-]{36})/([a-f0-9]{32})',self.path)
             if m:
