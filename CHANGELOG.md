@@ -1,6 +1,9 @@
 # v0.11.0 — development pre-release (2026-11-29)
 
 ## 0.12.0-dev — 2026-11-30
+
+- Camera-first armed presentation: hide setup controls, collapse diagnostic/event panels on arming, restore setup on disarming; retain operational controls and warnings. NDI scan identifies already monitored, configured/stopped, ambiguous and unassigned sources.
+
 - Display incoming OSC receive, accept and reject counts alongside outgoing counts in system health.
 - Persistent incoming OSC settings, restart to apply; command aliases, counters, bounded rejection history, optional acknowledgements.
 - Local system health dashboard and session OSC send counters; no automatic rearm or restart.

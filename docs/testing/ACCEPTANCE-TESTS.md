@@ -22,3 +22,6 @@ All items initially NOT VERIFIED for v0.11.0 unless explicitly recorded.
 - [ ] AT-18: health metrics, worker start/stop, stale/dead worker fault, send error counter, no unexpected OSC or auto-rearm; verify remote does not expose local diagnostics.
 
 - [ ] AT-19: system health incoming OSC counts match the detailed listener panel for accepted and rejected datagrams; counters reset on application restart.
+
+- [ ] AT-20: arm any camera via UI/OSC, verify setup hidden, cameras prominent, mute/ack and manual/global controls retained; diagnostic panels collapsed but expandable; disarm all and verify setup restored; reload while armed.
+- [ ] AT-21: scan NDI with assigned monitored, stopped/disabled, unassigned and duplicate-name/different-endpoint sources; verify labels, names and no false match. Existing armed endpoint change confirmation unchanged.

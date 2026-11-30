@@ -16,3 +16,5 @@ All paths under watchdog unless otherwise specified. Confirm exact implementatio
 
 | FGL-OSC-001–004 | watchdog/incoming.py, config.py, server.py, index.html | test_observability.py; physical restart, alias, acknowledgement and rejection tests pending |
 | FGL-HLT-001–002 | watchdog/health.py, controller.py, index.html | test_observability.py; stale worker and resource tests pending |
+
+| FGL-UI-001–002 | watchdog/index.html, controller.py | browser_smoke.py, test_ndi.py; execution pending |

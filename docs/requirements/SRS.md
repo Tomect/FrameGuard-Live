@@ -34,3 +34,6 @@ Priority classifications were proposed but not separately approved. Recover the 
 - FGL-HLT-001: local process uptime, CPU, peak RSS, available disk, worker health/observation freshness, audio, database, remote configuration, outgoing OSC counts.
 - FGL-HLT-002: health reporting is observational; no automatic worker restart or rearm. Stale threshold provisional max(5s, failure timeout+2s). No change to fallback semantics.
 
+
+- FGL-UI-001: automatically prioritise cameras whenever any camera is armed (including OSC); hide configuration controls, collapse supplementary panels on transition, retain mute/acknowledgement and manual/global operational controls; restore setup when all cameras disarmed.
+- FGL-UI-002: NDI scan shall distinguish matched monitored, matched non-monitoring, unassigned and identity-review sources using exact identity and worker status; monitoring status is not video health.

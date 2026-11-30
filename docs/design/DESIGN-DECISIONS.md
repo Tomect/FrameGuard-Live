@@ -16,3 +16,5 @@ The original 59 decisions are not available verbatim. This is a thematic record,
 | Development pre-release | Startup confirmed; full acceptance outstanding. |
 
 v0.12: Persist listener configuration separately from show data; apply only on normal restart to avoid mid-show socket replacement. Aliases explicitly assigned and unique, not derived from changing camera names. Acknowledgements opt-in on fixed port; no response to unauthorised/malformed/unknown non-camera commands. Health detects but does not restart workers to avoid unexpected action/latch changes. Peak RSS is not live memory; CPU is process-only, not native helper usage.
+
+Armed camera-first view is presentation-only, separate from manual fullscreen show mode; setup hidden for any armed camera, details can be reopened without disarming, prior expansion restored on disarm. NDI discovery annotates exact name and endpoint matches; same-name ambiguous or mismatched identities are flagged, never represented as monitored matches. Existing discovery reassignment rules unchanged.

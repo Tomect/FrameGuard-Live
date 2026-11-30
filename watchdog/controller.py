@@ -183,7 +183,25 @@ class Controller:
             if updated:
                 self.commit(new,confirmed=True)
                 for name in updated: self.log(name,'NDI discovery updated disarmed source address')
-            return {'sources':sources,'updated':updated,'pending':pending,'show':self.show}
+            # Annotate the discovered source with its exact configured identity
+            # and worker state. Running a worker is not proof of healthy video.
+            annotated=[]
+            for src in sources:
+                assignments=[]; review=[]
+                unique=sum(x['name']==src['name'] for x in sources)==1
+                for camera in self.show['cameras']:
+                    if camera['method']!='ndi' or camera['ndi_name']!=src['name']: continue
+                    endpoint=camera['ndi_address']
+                    exact=bool(endpoint and src['address'] and endpoint==src['address'])
+                    if not exact and not (unique and not endpoint):
+                        review.append(camera['name']); continue
+                    state=self.states[camera['id']]
+                    worker=self.camera_threads.get(camera['id'])
+                    assignments.append({'id':camera['id'],'name':camera['name'],'running':state.running,
+                                        'monitoring':bool(state.running and camera['enabled'] and worker and worker.is_alive() and not state.error),
+                                        'armed':state.armed,'health':state.health,'error':state.error})
+                annotated.append({**src,'assignments':assignments,'identity_review':review})
+            return {'sources':annotated,'updated':updated,'pending':pending,'show':self.show}
 
     def _global_counts(self):
         g=self.show['global_fallback']; now=time.monotonic()
