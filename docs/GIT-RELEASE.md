@@ -1,24 +1,17 @@
 # Git and release preparation
 
-The source archive is suitable for an initial **private** Git repository. It contains no SDK runtime, personal show data, event database, compiled helpers or credentials. `.github/workflows/test.yml` runs the SDK-independent suite on Linux and macOS with Python 3.10 and 3.13; CI has not been executed on GitHub yet.
+FrameGuard Live is maintained in the private repository Tomect/FrameGuard-Live. Use a branch and pull request for changes. Keep the application source, documentation, tests and original alert tone tracked; build the native NDI helper on the target Mac using the official SDK. Do not commit compiled helpers, caches, proprietary SDK runtime, credentials, personal show data or local package archives.
 
-After extraction, open Terminal in the source folder:
+The maintenance change removes generated files from the current tracked tree, not from historical commits. Review history, rights and any private data before making the repository public. No history rewrite is authorised. See [distribution gates](DISTRIBUTION.md). An approved application licence should be committed as LICENSE before public distribution.
 
+To update a clean local checkout:
 ```sh
-git init -b main
-git add .
-git status --short
-git diff --cached --stat
-git commit -m "Initial FrameGuard Live v0.10.0 development baseline"
+git switch main
+git pull --ff-only origin main
 ```
 
-Create a private, empty GitHub repository named `frameguard-live`, then use its actual remote URL:
+If local generated files have tracked modifications, stop the application, inspect git status and back up or stash those specific files before pulling. Do not discard unrelated source changes. The launcher rebuilds the helper on the next start if the SDK is installed.
 
-```sh
-git remote add origin YOUR_PRIVATE_REPOSITORY_URL
-git push -u origin main
-```
+Tag only a verified version commit, e.g. `git tag -a v0.12.0 -m "FrameGuard Live development pre-release"`, then `git push origin v0.12.0`. Use separately built, tested and appropriately licensed release artefacts and checksums. Mark development builds as pre-releases. No public distribution approval is implied.
 
-Do not make the repository public before approving the application licence, reviewing third-party rights, and confirming you have authority to publish the source. Review `docs/DISTRIBUTION.md`. No open-source licence is assumed. An approved licence should be committed as `LICENSE`.
-
-When the release gates are met, tag the verified commit (`git tag -a v0.10.0 -m "FrameGuard Live development pre-release"`) and push the tag. Use GitHub Releases to attach separately built, tested and appropriately licensed macOS artifacts and SHA-256 checksums. Mark development builds as pre-releases. Do not commit SDK binaries or local runtime ZIPs to Git history.
+[CI workflow](https://github.com/Tomect/FrameGuard-Live/actions/workflows/test.yml) checks pull requests and main. Before merging a functional PR, review all four matrix jobs. CI does not build or redistribute the proprietary runtime. Enforce required checks via repository settings if available on the private repository plan. CI runner usage may incur costs.

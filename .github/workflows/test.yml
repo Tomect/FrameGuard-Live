@@ -1,0 +1,74 @@
+name: FrameGuard CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  regression:
+    name: ${{ matrix.os }} / Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+        python: ['3.10', '3.13']
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+      - name: Check tracked files
+        shell: bash
+        run: |
+          tracked="$(git ls-files -ci --exclude-standard)"
+          if [[ -n "$tracked" ]]; then
+            printf 'Ignored files are tracked:\n%s\n' "$tracked" >&2
+            exit 1
+          fi
+          test ! -e ndi_probe/ndi_probe
+      - name: Check Python and dashboard syntax
+        run: |
+          python -m compileall -q watchdog tests scripts
+          python scripts/check_web.py
+      - name: Check shell syntax
+        shell: bash
+        run: |
+          bash -n 'Launch FrameGuard Live.command'
+          bash -n 'Launch Remote Dashboard.command'
+          bash -n ndi_probe/build.sh
+          bash -n scripts/package-macos-runtime.sh
+      - name: Run SDK-independent regression suite (no skipped tests)
+        run: python scripts/run_tests.py
+      - name: Install browser smoke-test dependencies
+        if: matrix.os == 'ubuntu-24.04' && matrix.python == '3.13'
+        run: |
+          python -m pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium
+      - name: Run browser smoke test
+        if: matrix.os == 'ubuntu-24.04' && matrix.python == '3.13'
+        env:
+          PYTHONPATH: .
+        run: python tests/browser_smoke.py

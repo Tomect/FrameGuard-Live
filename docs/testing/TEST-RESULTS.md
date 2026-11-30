@@ -14,3 +14,8 @@ Maintainer reported: 77 tests in 27.204 s, OK (77 passed, zero failures/errors/s
 
 ### Fourth maintainer regression run and baseline approval — 2026-11-30
 Maintainer confirmed a second consecutive successful regression run and reported all their testing looks good; explicitly authorised merge to main. 77-test suite inferred from unchanged regression scope; exact fourth-run duration, checkout SHA, individual physical acceptance results and browser smoke output not supplied. First clean run explicitly reported 77/77 and both dashboard JavaScript syntax checks passed. Baseline v0.12.0 is a development pre-release. No independent execution by ChatGPT; version identifiers and documentation only changed after the clean runs. No claim of complete physical, endurance, distribution or production acceptance.
+
+## CI and repository maintenance — 2026-11-30
+Restored workflow and strict regression runner on maintenance branch, removed generated helper/bytecode, restored ignore rules and corrected local archive naming. CI defined but no hosted result yet verified. v0.12.0 local results above remain historical evidence; no new application behaviour is intended. No physical acceptance or production approval implied.
+
+First hosted CI run 46460895851 (head bd61355): all four Ubuntu/macOS Python 3.10/3.13 jobs succeeded, including strict regression, syntax, hygiene and Linux Chromium smoke. Browser steps intentionally not run in the other three jobs. Maintainer flagged Node.js 20 action-runtime warnings; checkout, setup-python and setup-node pins updated to v6 revisions whose action.yml declares node24. Node.js 22 for project JS checks unchanged. Post-upgrade hosted CI results pending.

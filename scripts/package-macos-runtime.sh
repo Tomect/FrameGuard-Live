@@ -11,11 +11,13 @@ EULA="${NDI_EULA_PATH:-}"
 lipo -verify_arch arm64 "$LIB"
 # Build against exactly the runtime that will be staged.
 NDI_LIB_PATH="$LIB" ./ndi_probe/build.sh
+VERSION="$(tr -d '\r\n' < VERSION)"
+[[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.-]+)?$ ]] || { echo 'Invalid VERSION' >&2; exit 1; }
 mkdir -p dist
-OUT="$PWD/dist/FrameGuard-Live-v0.10.0-macos-arm64-LOCAL.zip"
+OUT="$PWD/dist/FrameGuard-Live-v${VERSION}-macos-arm64-LOCAL.zip"
 STAGE="$(mktemp -d "$PWD/dist/.stage.XXXXXX")"
 trap 'rm -rf "$STAGE"' EXIT
-PKG="$STAGE/FrameGuard-Live-v0.10.0-macos-arm64"
+PKG="$STAGE/FrameGuard-Live-v${VERSION}-macos-arm64"
 mkdir -p "$PKG/ndi_probe/lib" "$PKG/licenses" "$PKG/docs"
 cp -R watchdog "$PKG/"
 find "$PKG/watchdog" -type d -name __pycache__ -prune -exec rm -rf {} +
