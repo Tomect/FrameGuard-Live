@@ -17,3 +17,5 @@ Maintainer confirmed a second consecutive successful regression run and reported
 
 ## CI and repository maintenance — 2026-11-30
 Restored workflow and strict regression runner on maintenance branch, removed generated helper/bytecode, restored ignore rules and corrected local archive naming. CI defined but no hosted result yet verified. v0.12.0 local results above remain historical evidence; no new application behaviour is intended. No physical acceptance or production approval implied.
+
+First hosted CI run 46460895851 (head bd61355): all four Ubuntu/macOS Python 3.10/3.13 jobs succeeded, including strict regression, syntax, hygiene and Linux Chromium smoke. Browser steps intentionally not run in the other three jobs. Maintainer flagged Node.js 20 action-runtime warnings; checkout, setup-python and setup-node pins updated to v6 revisions whose action.yml declares node24. Node.js 22 for project JS checks unchanged. Post-upgrade hosted CI results pending.

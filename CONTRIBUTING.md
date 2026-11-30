@@ -19,3 +19,5 @@ bash -n ndi_probe/build.sh
 bash -n scripts/package-macos-runtime.sh
 ```
 For browser smoke, use a virtual environment and install playwright==1.56.0 and its Chromium browser, then `PYTHONPATH=. python tests/browser_smoke.py`. CI is not physical acceptance. Require successful matrix checks before merging future functional PRs; branch protection requires separate repository administration. Hosted runner minutes may count against the private repository's allowance.
+
+GitHub Actions checkout/setup-python/setup-node use SHA-pinned v6 revisions with Node.js 24 action runtimes; project JavaScript checks still use Node.js 22. These are separate runtimes.
