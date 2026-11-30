@@ -39,3 +39,5 @@
 - NDI discovery and monitoring integration.
 ## v0.5
 - Multi-camera monitoring and browser dashboard.
+
+- Incoming OSC panel: session-only Stop listening / Resume listening controls, confirmation when armed or global fallback latched, preserve session counts and history; outgoing OSC and camera monitoring unaffected.

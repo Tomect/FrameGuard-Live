@@ -75,6 +75,9 @@ def make_server(controller,port=8080,bind='127.0.0.1',remote=None):
                         with controller.lock: controller.alert_command(a); controller.log('',f'Remote operator {self.client_address[0]}: audio {a}')
                     else: return self.respond(403,{'error':'Remote configuration and test commands are not permitted'})
                     return self.respond(200,{'ok':True})
+                if self.path=='/api/incoming-osc/control':
+                    if controller.incoming_service is None: raise ValueError('OSC service unavailable')
+                    controller.incoming_service.control(data['action'],data.get('confirmed') is True); return self.respond(200,{'ok':True})
                 if self.path=='/api/incoming-osc':
                     if controller.incoming_service is None: raise ValueError('OSC service unavailable')
                     controller.incoming_service.configure(data); return self.respond(200,{'ok':True})

@@ -38,6 +38,8 @@ class Health:
         if c.osc_counts['errors']: warnings.append('Outgoing OSC send errors recorded this session')
         if c.incoming_service:
             incoming=c.incoming_service.snapshot()
-            if incoming['active']['enabled'] and not incoming['listening']: warnings.append('Incoming OSC listener unavailable')
+            if incoming['paused']:
+                if any(s.armed for s in c.states.values()) or c.global_latched: warnings.append('Incoming OSC stopped by operator; external control unavailable')
+            elif incoming['active']['enabled'] and not incoming['listening']: warnings.append('Incoming OSC listener unavailable')
             if incoming['config_error']: warnings.append('Incoming OSC configuration invalid')
         return {'uptime_s':round(now-self.started),'resources':resources,'workers':workers,'workers_expected':sum(w['expected'] for w in workers),'workers_alive':sum(w['expected'] and w['alive'] for w in workers),'audio_alive':audio_alive,'database':'accessible','ndi_available':c.ndi_available_for_health(),'osc':dict(c.osc_counts),'remote_enabled':bool(c.remote_info),'warnings':warnings}

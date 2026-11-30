@@ -84,7 +84,7 @@ class IncomingOSC:
                 self.record(peer,'',status,str(e)); continue
             try:
                 with self.controller.lock:
-                    if self.controller.closed: return
+                    if self.controller.closed or self.stop.is_set(): return
                     dispatch(self.controller,address)
                     status='accepted'
                     try: self.controller.log('','Incoming OSC accepted from '+peer[0]+': '+address)
@@ -99,14 +99,16 @@ class IncomingOSC:
                 try: self.socket.sendto(packet('/frameguard/reply',[status,address,reason[:200]]),(peer[0],self.reply_port))
                 except OSError:
                     with self.lock: self.counts['reply_errors']+=1
+    def request_stop(self):
+        self.stop.set(); self.socket.close()
     def close(self):
-        self.stop.set(); self.socket.close(); self.thread.join(2)
+        self.request_stop(); self.thread.join(2)
 
 class OSCService:
     """App-level persisted settings; changes apply on next launch, not mid-show."""
     def __init__(self,controller,override=None):
         self.controller=controller; self.path=controller.dir/'incoming-osc.json'
-        self.error=''; self.listener=None; self.config_error=''
+        self.error=''; self.listener=None; self.config_error=''; self.paused=False; self.lifecycle=threading.Lock()
         try: self.saved=validate_settings(json.loads(self.path.read_text()) if self.path.exists() else {})
         except (ValueError,OSError,TypeError) as e:
             self.saved=validate_settings({}); self.config_error='Saved OSC settings invalid: '+str(e)
@@ -122,8 +124,46 @@ class OSCService:
             if any(s.armed for s in self.controller.states.values()) or self.controller.global_latched: raise PermissionError('Disarm and reset global fallback before saving OSC settings')
             save(self.path,new); self.saved=new; self.config_error=''
             self.controller.log('','Incoming OSC settings saved; restart required')
+    def control(self,action,confirmed=False):
+        if action not in ('stop','resume'): raise ValueError('Unknown OSC listener action')
+        # Serialise lifecycle changes, but never join the receiver while holding
+        # the controller lock: the receiver may be waiting for that lock.
+        with self.lifecycle:
+            with self.controller.lock:
+                if self.controller.closed: raise ValueError('Application closing')
+                if not self.active['enabled']: raise ValueError('Enable incoming OSC in settings and restart first')
+                old=self.listener
+                if action=='stop':
+                    if self.paused: return
+                    if (any(s.armed for s in self.controller.states.values()) or self.controller.global_latched) and not confirmed:
+                        raise PermissionError('Confirm stopping incoming OSC while armed or global fallback latched')
+                    self.paused=True
+                    if old: old.request_stop()
+                    self.controller.log('','Incoming OSC stopped by operator for this session')
+                elif old and old.snapshot()['listening']: return
+                elif (any(s.armed for s in self.controller.states.values()) or self.controller.global_latched) and not confirmed:
+                    raise PermissionError('Confirm resuming incoming OSC while armed or global fallback latched')
+            if old: old.close()
+            if action=='stop': return
+            if old and old.thread.is_alive(): raise ValueError('Previous OSC receiver has not stopped; retry')
+            with self.controller.lock:
+                # Recheck armed state after releasing the lock to join the receiver.
+                if (any(s.armed for s in self.controller.states.values()) or self.controller.global_latched) and not confirmed:
+                    raise PermissionError('Confirm resuming incoming OSC while armed or global fallback latched')
+                try:
+                    new=IncomingOSC(self.controller,self.active['bind'],self.active['port'],self.active['allow'],self.active['reply_port'])
+                except (OSError,ValueError) as exc:
+                    self.error=str(exc)[:200]
+                    raise ValueError('Unable to resume OSC: '+self.error) from exc
+                if old:
+                    with old.lock, new.lock:
+                        for key,value in old.counts.items(): new.counts[key]+=value
+                        new.history.extend(old.history)
+                self.listener=new; self.paused=False; self.error=''
+                self.controller.log('','Incoming OSC resumed by operator')
     def snapshot(self):
         result=self.listener.snapshot() if self.listener else {'listening':False,'received':0,'accepted':0,'rejected':0,'reply_errors':0,'history':[],'error':self.error}
-        return {**result,'saved':dict(self.saved),'active':dict(self.active),'override':self.override,'restart_required':self.saved!=self.active,'config_error':self.config_error}
+        return {**result,'error':self.error or result['error'],'paused':self.paused,'saved':dict(self.saved),'active':dict(self.active),'override':self.override,'restart_required':self.saved!=self.active,'config_error':self.config_error}
     def close(self):
-        if self.listener: self.listener.close()
+        with self.lifecycle:
+            if self.listener: self.listener.close()

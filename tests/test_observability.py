@@ -88,3 +88,40 @@ class Observability(unittest.TestCase):
                     c.command('test_failure',cid,confirmed=True)
                     self.assertEqual(c.snapshot()['system_health']['osc']['errors'],1)
             finally: c.close()
+
+    def test_listener_stop_resume(self):
+        with tempfile.TemporaryDirectory() as d:
+            with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as reservation:
+                reservation.bind(('127.0.0.1',0)); port=reservation.getsockname()[1]
+            c=Controller(d,probe=lambda ip:True)
+            service=incoming.OSCService(c,{'enabled':True,'port':port}); c.incoming_service=service
+            try:
+                c.commit({'cameras':[{'name':'A','ip':'127.0.0.1'}]})
+                cid=c.show['cameras'][0]['id']
+                c.command('arm',cid)
+                with self.assertRaises(PermissionError): service.control('stop')
+                with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as sock:
+                    sock.sendto(osc.packet('/frameguard/audio/mute'),('127.0.0.1',port))
+                    until=time.monotonic()+2
+                    while service.snapshot()['accepted']<1 and time.monotonic()<until: time.sleep(.02)
+                    self.assertEqual(service.snapshot()['accepted'],1)
+                    service.control('stop',True)
+                    self.assertTrue(service.snapshot()['paused'])
+                    self.assertFalse(service.snapshot()['listening'])
+                    self.assertTrue(c.states[cid].armed)
+                    self.assertTrue(c.states[cid].running)
+                    sock.sendto(osc.packet('/frameguard/disarm'),('127.0.0.1',port))
+                    time.sleep(.1)
+                    self.assertTrue(c.states[cid].armed)
+                    self.assertEqual(service.snapshot()['received'],1)
+                    with self.assertRaises(PermissionError): service.control('resume')
+                    service.control('resume',True)
+                    self.assertTrue(service.snapshot()['listening'])
+                    self.assertEqual(service.snapshot()['accepted'],1)
+                    sock.sendto(osc.packet('/frameguard/disarm'),('127.0.0.1',port))
+                    until=time.monotonic()+2
+                    while service.snapshot()['accepted']<2 and time.monotonic()<until: time.sleep(.02)
+                    self.assertFalse(c.states[cid].armed)
+                    self.assertEqual(service.snapshot()['accepted'],2)
+                    self.assertFalse(service.path.exists())
+            finally: service.close(); c.close()

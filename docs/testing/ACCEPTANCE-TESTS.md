@@ -25,3 +25,5 @@ All items initially NOT VERIFIED for v0.11.0 unless explicitly recorded.
 
 - [ ] AT-20: arm any camera via UI/OSC, verify setup hidden, cameras prominent, mute/ack and manual/global controls retained; diagnostic panels collapsed but expandable; disarm all and verify setup restored; reload while armed.
 - [ ] AT-21: scan NDI with assigned monitored, stopped/disabled, unassigned and duplicate-name/different-endpoint sources; verify labels, names and no false match. Existing armed endpoint change confirmation unchanged.
+
+- [ ] AT-22: stop incoming OSC, verify listener status and rejection of further external actions without affecting camera monitoring/outgoing OSC; resume, verify commands and retained counts; verify armed confirmation and startup settings unchanged.

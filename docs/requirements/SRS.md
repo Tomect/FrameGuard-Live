@@ -37,3 +37,5 @@ Priority classifications were proposed but not separately approved. Recover the 
 
 - FGL-UI-001: automatically prioritise cameras whenever any camera is armed (including OSC); hide configuration controls, collapse supplementary panels on transition, retain mute/acknowledgement and manual/global operational controls; restore setup when all cameras disarmed.
 - FGL-UI-002: NDI scan shall distinguish matched monitored, matched non-monitoring, unassigned and identity-review sources using exact identity and worker status; monitoring status is not video health.
+
+- FGL-OSC-005: local operator may stop/resume an enabled incoming OSC listener for the current session; confirmation required while armed or global latch active; preserve statistics/history, saved startup settings, camera state and outgoing OSC.
