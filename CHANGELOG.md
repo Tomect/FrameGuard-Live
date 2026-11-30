@@ -1,23 +1,21 @@
-# v0.11.0 — development pre-release (2026-11-29)
+# Change log
 
-## 0.12.0-dev — 2026-11-30
+## v0.12.0 — development pre-release (2026-11-30)
+- Persistent incoming OSC settings, restart to apply; explicit unique camera aliases, command copying, bounded message history, receive/accept/reject counts and optional acknowledgements.
+- Session-only incoming OSC stop/resume, armed confirmation, retained counters and history; camera monitoring and outgoing OSC unaffected.
+- System health: worker liveness and stale observations, process CPU, peak RSS, disk space, audio, database and incoming/outgoing OSC counts; no automatic restart or rearm.
+- Camera-first armed presentation, setup hidden, diagnostic/event panels collapsed, operational controls retained, setup restored on disarm.
+- NDI discovery highlights monitored, assigned/stopped, ambiguous and unassigned sources.
+- Corrected spoken-alert regression expectations and synchronised audio/OSC integration assertions; no runtime changes from these test fixes.
+- Maintainer reported two consecutive clean 77-test regression runs, both dashboard JavaScript syntax checks passed on the first clean run, and satisfactory local testing. Detailed physical acceptance, browser smoke, CI and distribution gates remain outstanding.
+- Baseline authorised by maintainer for merge into main; not production-approved.
 
-- Camera-first armed presentation: hide setup controls, collapse diagnostic/event panels on arming, restore setup on disarming; retain operational controls and warnings. NDI scan identifies already monitored, configured/stopped, ambiguous and unassigned sources.
-
-- Display incoming OSC receive, accept and reject counts alongside outgoing counts in system health.
-- Persistent incoming OSC settings, restart to apply; command aliases, counters, bounded rejection history, optional acknowledgements.
-- Local system health dashboard and session OSC send counters; no automatic rearm or restart.
-- User-confirmed v0.11 application-wide arm/disarm, monitor start/stop and mute/unmute.
-- New regression tests authored; execution pending.
-
-- Local startup confirmed by the maintainer after correcting an indentation regression in the spoken-alert update. Full regression and physical acceptance tests remain outstanding; not production-approved.
-
+## v0.11.0 — development pre-release (2026-11-29)
 - Configurable alert sound, volume, spoken camera names followed by confirmed failure reasons, and local PCM WAV import.
 - Opt-in incoming OSC with allowlist and existing confirmation gates.
 - Named show snapshots and camera templates, local RTT history graph, manual network checks and sanitised diagnostic ZIP.
 - AI-generated software disclosure. Full settings inheritance, audio device selection and extended history remain pending.
-
-# Change log
+- Local startup confirmed following spoken-alert indentation correction; six basic incoming OSC commands confirmed by maintainer on 30 November.
 
 ## v0.10.0 — development pre-release
 - Rename product to FrameGuard Live; migrate old configuration and SQLite logs once, retaining original data.
@@ -39,9 +37,3 @@
 - NDI discovery and monitoring integration.
 ## v0.5
 - Multi-camera monitoring and browser dashboard.
-
-- Incoming OSC panel: session-only Stop listening / Resume listening controls, confirmation when armed or global fallback latched, preserve session counts and history; outgoing OSC and camera monitoring unaffected.
-
-- Correct spoken-alert regression test to assert the two-element macOS say command and inspect text at index 1. No runtime change. Record maintainer's 77-test run (75 pass, one error, one skip); rerun pending.
-
-- Synchronise audio/OSC integration regression assertions with controller transactions to avoid observing intermediate health changes. Retain and strengthen exact failure/restoration assertions; no runtime changes. Record second maintainer regression run (76 passes, one failure, no skips).

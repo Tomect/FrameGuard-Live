@@ -143,7 +143,7 @@ def main():
             c.remote_info={'url':remote_url,'control':a.remote_control,'previews':a.remote_previews}
             threading.Thread(target=remote_server.serve_forever,daemon=True).start()
             print(f'UNENCRYPTED trusted LAN dashboard: {remote_url} | operator login: {a.remote_control} | shared previews: {a.remote_previews}',flush=True)
-        print(f'FrameGuard Live v0.12.0-dev | {url}\nData: {a.data_dir}\nCtrl+C to stop. All automatic actions start disarmed.',flush=True)
+        print(f'FrameGuard Live v0.12.0 | {url}\nData: {a.data_dir}\nCtrl+C to stop. All automatic actions start disarmed.',flush=True)
         if not a.no_browser: threading.Timer(.5,lambda:webbrowser.open(url)).start()
         try: server.serve_forever()
         except KeyboardInterrupt: pass

@@ -1,7 +1,7 @@
 # Roadmap
-- v0.11.1: regression fixes, restore CI, physical acceptance of v0.11.
-- v0.12.0: expanded history, system health, diagnostic export improvements, OSC response verification and retention; carry forward unfinished inheritance, linked profiles and audio overrides/device routing.
-- v0.13.0: standalone macOS packaging, runtime licensing, signing and optional update checking.
-- v0.14.0: security, remote access, eight-camera and endurance verification.
+- v0.12.0 (current development pre-release): incoming OSC improvements, system health, camera-first armed view and NDI discovery status; two clean regression runs reported.
+- Next iteration: CI and repository hygiene, expanded event history and diagnostics, outgoing QLab verification, safe worker recovery; complete settings inheritance, linked profiles and audio overrides/device routing.
+- v0.13.0 proposed: standalone macOS packaging, runtime licensing, signing and optional update checking.
+- v0.14.0 proposed: security, remote access, eight-camera and endurance verification.
 - v1.0.0: production release only after agreed gates.
 Proposed sequencing, not a commitment or baseline amendment.

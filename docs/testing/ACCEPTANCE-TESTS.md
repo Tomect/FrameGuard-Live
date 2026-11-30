@@ -27,3 +27,6 @@ All items initially NOT VERIFIED for v0.11.0 unless explicitly recorded.
 - [ ] AT-21: scan NDI with assigned monitored, stopped/disabled, unassigned and duplicate-name/different-endpoint sources; verify labels, names and no false match. Existing armed endpoint change confirmation unchanged.
 
 - [ ] AT-22: stop incoming OSC, verify listener status and rejection of further external actions without affecting camera monitoring/outgoing OSC; resume, verify commands and retained counts; verify armed confirmation and startup settings unchanged.
+
+## v0.12.0 baseline note
+Maintainer reported satisfactory local testing and authorised merge on 30 November 2026. Specific physical checklist items were not individually reported, so unchecked items remain unverified at item level. Automated verification evidence is in TEST-RESULTS.md.

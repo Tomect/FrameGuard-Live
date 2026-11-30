@@ -20,3 +20,6 @@ All paths under watchdog unless otherwise specified. Confirm exact implementatio
 | FGL-UI-001–002 | watchdog/index.html, controller.py | browser_smoke.py, test_ndi.py; execution pending |
 
 | FGL-OSC-005 | watchdog/incoming.py, server.py, index.html, health.py | test_observability.py test_listener_stop_resume; execution pending |
+
+## v0.12.0 verification update
+Maintainer reported two consecutive clean regression runs (first explicitly 77/77), including observability and NDI discovery tests, and both dashboard syntax checks. This supersedes pending automated unittest execution notes for the tested development baseline. Browser smoke and individual physical acceptance evidence remain outstanding. See ../testing/TEST-RESULTS.md.
