@@ -43,3 +43,5 @@
 - Incoming OSC panel: session-only Stop listening / Resume listening controls, confirmation when armed or global fallback latched, preserve session counts and history; outgoing OSC and camera monitoring unaffected.
 
 - Correct spoken-alert regression test to assert the two-element macOS say command and inspect text at index 1. No runtime change. Record maintainer's 77-test run (75 pass, one error, one skip); rerun pending.
+
+- Synchronise audio/OSC integration regression assertions with controller transactions to avoid observing intermediate health changes. Retain and strengthen exact failure/restoration assertions; no runtime changes. Record second maintainer regression run (76 passes, one failure, no skips).

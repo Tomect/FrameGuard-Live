@@ -84,10 +84,38 @@ class Features(unittest.TestCase):
                 s.thumbnail=ndi.parse_thumbnail('T,1,1,ff0000');s.last_good=False;self.assertIsNone(ctl.snapshot()['states'][0]['thumbnail'])
             finally:server.shutdown();server.server_close();ctl.close()
     def test_armed_failure_audio_independent_of_osc(self):
-        good=threading.Event();good.set();sent=[]
-        with tempfile.TemporaryDirectory() as d,patch('watchdog.alerts.subprocess.Popen',side_effect=lambda *a,**k:FakePlayback()):
+        good=threading.Event(); good.set(); sent=[]
+        with tempfile.TemporaryDirectory() as d, patch('watchdog.alerts.subprocess.Popen',side_effect=lambda *a,**k:FakePlayback()):
             ctl=Controller(d,probe=lambda ip:good.is_set(),sender=lambda *a:sent.append(a))
             try:
-                ctl.commit({'audio':{'mode':'once'},'cameras':[{'name':'A','ip':'127.0.0.1','timeout':.5,'recovery':0,'failure':'/fail','restore':'/restore'}]});cid=ctl.show['cameras'][0]['id'];self.wait(lambda:ctl.states[cid].health=='healthy');good.clear();self.wait(lambda:ctl.states[cid].health=='failed');self.assertEqual(ctl.alerts.snapshot()['active'],[]);self.assertEqual(sent,[])
-                ctl.command('arm',cid);self.wait(lambda:ctl.alerts.snapshot()['active']==[cid]);self.assertEqual(sent[-1][2],'/fail');ctl.alert_command('ack');self.assertEqual(ctl.alerts.snapshot()['active'],[]);self.assertEqual(ctl.states[cid].health,'failed');good.set();self.wait(lambda:ctl.states[cid].health=='healthy');self.assertEqual(sent[-1][2],'/restore')
-            finally:ctl.close()
+                ctl.commit({'audio':{'mode':'once'},'cameras':[{'name':'A','ip':'127.0.0.1','timeout':.5,'recovery':0,'failure':'/fail','restore':'/restore'}]})
+                cid=ctl.show['cameras'][0]['id']
+                # Health is updated before OSC and audio side effects within one
+                # controller transaction. Observe only completed transactions.
+                def health_is(expected):
+                    with ctl.lock:
+                        return ctl.states[cid].health==expected
+                self.wait(lambda:health_is('healthy'))
+                good.clear()
+                self.wait(lambda:health_is('failed'))
+                with ctl.lock:
+                    self.assertEqual(ctl.alerts.snapshot()['active'],[])
+                    self.assertEqual(sent,[])
+                ctl.command('arm',cid)
+                def failure_handled():
+                    with ctl.lock:
+                        return ctl.alerts.snapshot()['active']==[cid]
+                self.wait(failure_handled)
+                with ctl.lock:
+                    self.assertEqual([x[2] for x in sent],['/fail'])
+                ctl.alert_command('ack')
+                with ctl.lock:
+                    self.assertEqual(ctl.alerts.snapshot()['active'],[])
+                    self.assertEqual(ctl.states[cid].health,'failed')
+                good.set()
+                self.wait(lambda:health_is('healthy'))
+                with ctl.lock:
+                    self.assertEqual([x[2] for x in sent],['/fail','/restore'])
+                    self.assertEqual(ctl.alerts.snapshot()['active'],[])
+                    self.assertEqual(ctl.states[cid].output,'Live requested')
+            finally: ctl.close()
