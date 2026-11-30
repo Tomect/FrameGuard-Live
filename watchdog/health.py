@@ -30,6 +30,7 @@ class Health:
             if fault: warnings.append('Monitoring fault or stale observations: '+camera['name'])
         audio_alive=c.alerts.thread.is_alive()
         if not audio_alive: warnings.append('Audio worker stopped')
+        if any(camera['method']=='ndi' and camera['enabled'] and c.states[camera['id']].running for camera in c.show['cameras']) and not c.ndi_available_for_health(): warnings.append('NDI helper unavailable for configured monitoring')
         if c.alerts.snapshot().get('error'): warnings.append('Audio playback error')
         resources=self.resources(c.dir,now)
         if resources['disk_free_bytes'] is None: warnings.append('Disk space unavailable')

@@ -87,7 +87,8 @@ class IncomingOSC:
                     if self.controller.closed: return
                     dispatch(self.controller,address)
                     status='accepted'
-                    self.controller.log('','Incoming OSC accepted from '+peer[0]+': '+address)
+                    try: self.controller.log('','Incoming OSC accepted from '+peer[0]+': '+address)
+                    except Exception: reason='Command handled; event log write failed'
             except (ValueError,PermissionError,KeyError) as e: reason=str(e)
             except Exception:
                 reason='Internal command error'; status='rejected'

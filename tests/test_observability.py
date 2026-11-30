@@ -48,3 +48,43 @@ class Observability(unittest.TestCase):
     def test_lan_and_reply_validation(self):
         for bad in [{'bind':'0.0.0.0'},{'bind':'192.168.1.2'},{'port':53010,'reply_port':53010},{'allow':['8.8.8.8']}]:
             with self.assertRaises(ValueError): incoming.validate_settings(bad)
+
+    def test_reply_and_confirmation_gate(self):
+        with tempfile.TemporaryDirectory() as d:
+            c=Controller(d,probe=lambda ip:True)
+            listener=None
+            try:
+                c.commit({'cameras':[{'name':'A','ip':'127.0.0.1','osc_alias':'a'}]})
+                cid=c.show['cameras'][0]['id']
+                with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as reply:
+                    reply.bind(('127.0.0.1',0)); reply.settimeout(2)
+                    listener=incoming.IncomingOSC(c,'127.0.0.1',0,reply_port=reply.getsockname()[1])
+                    addr='/frameguard/camera/a/fail'
+                    reply.sendto(osc.packet(addr),('127.0.0.1',listener.port))
+                    data,_=reply.recvfrom(1024)
+                    self.assertEqual(data,osc.packet('/frameguard/reply',['rejected',addr,'Confirm manual failure']))
+                    addr='/frameguard/audio/mute'
+                    reply.sendto(osc.packet(addr),('127.0.0.1',listener.port))
+                    data,_=reply.recvfrom(1024)
+                    self.assertEqual(data,osc.packet('/frameguard/reply',['accepted',addr,'']))
+                    self.assertTrue(c.alerts.snapshot()['muted'])
+                    self.assertFalse(c.states[cid].armed)
+            finally:
+                if listener: listener.close()
+                c.close()
+
+    def test_worker_stale_and_send_error(self):
+        def fail(*args): raise OSError('test send failure')
+        with tempfile.TemporaryDirectory() as d:
+            c=Controller(d,probe=lambda ip:True,sender=fail)
+            try:
+                c.commit({'cameras':[{'name':'A','ip':'127.0.0.1','failure':'/test'}]})
+                cid=c.show['cameras'][0]['id']
+                with c.lock:
+                    c.observation_times[cid]=time.monotonic()-60
+                    h=c.snapshot()['system_health']
+                    self.assertTrue(h['workers'][0]['stale'])
+                    self.assertFalse(c.states[cid].armed)
+                    c.command('test_failure',cid,confirmed=True)
+                    self.assertEqual(c.snapshot()['system_health']['osc']['errors'],1)
+            finally: c.close()
