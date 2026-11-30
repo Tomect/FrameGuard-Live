@@ -1,6 +1,7 @@
 # v0.11.0 — development pre-release (2026-11-29)
 
 ## 0.12.0-dev — 2026-11-30
+- Display incoming OSC receive, accept and reject counts alongside outgoing counts in system health.
 - Persistent incoming OSC settings, restart to apply; command aliases, counters, bounded rejection history, optional acknowledgements.
 - Local system health dashboard and session OSC send counters; no automatic rearm or restart.
 - User-confirmed v0.11 application-wide arm/disarm, monitor start/stop and mute/unmute.

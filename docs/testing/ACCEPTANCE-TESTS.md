@@ -20,3 +20,5 @@ All items initially NOT VERIFIED for v0.11.0 unless explicitly recorded.
 - [ ] AT-16: unique alias, UUID, duplicate rejection, copy reference and unknown alias.
 - [ ] AT-17: malformed, unexpected args, unauthorized source, bounded history, confirmation rejected; optional reply status and no reply to unauthorized input.
 - [ ] AT-18: health metrics, worker start/stop, stale/dead worker fault, send error counter, no unexpected OSC or auto-rearm; verify remote does not expose local diagnostics.
+
+- [ ] AT-19: system health incoming OSC counts match the detailed listener panel for accepted and rejected datagrams; counters reset on application restart.
