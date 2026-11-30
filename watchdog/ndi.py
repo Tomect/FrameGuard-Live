@@ -1,4 +1,5 @@
 """Native NDI subprocess interface. No Python packages or bundled SDK needed."""
+import sys
 import ipaddress
 import math
 import os
@@ -10,7 +11,7 @@ import struct
 import zlib
 import uuid
 
-HELPER=Path(__file__).resolve().parent.parent/'ndi_probe'/'ndi_probe'
+HELPER=(Path(sys.executable).resolve().parent.parent/'Helpers'/'ndi_probe' if getattr(sys,'frozen',False) else Path(__file__).resolve().parent.parent/'ndi_probe'/'ndi_probe')
 
 
 def available():

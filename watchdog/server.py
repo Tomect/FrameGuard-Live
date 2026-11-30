@@ -7,6 +7,7 @@ from .controller import Controller
 from .remote import RemoteAccess
 from . import extras
 from .incoming import OSCService
+from .instance import InstanceLock
 
 HTML=Path(__file__).with_name('index.html')
 REMOTE_HTML=Path(__file__).with_name('remote.html')
@@ -131,26 +132,30 @@ def main():
     if a.data_dir is None:
         a.data_dir=default_data_dir()
         if migrate_legacy(a.data_dir): print('Copied previous application configuration and logs. Original retained.',flush=True)
-    c=Controller(a.data_dir); remote_server=None; server=None; incoming=None
     try:
-        override=None if a.osc_listen is None else {'enabled':bool(a.osc_listen),'bind':a.osc_bind,'port':a.osc_listen or 53010,'allow':a.osc_allow}
-        incoming=OSCService(c,override); c.incoming_service=incoming
-        if incoming.listener: print(f'Incoming OSC: {incoming.listener.bind}:{incoming.listener.port}',flush=True)
-        elif incoming.error or incoming.config_error: print('Incoming OSC unavailable: '+(incoming.error or incoming.config_error),flush=True)
-        server=make_server(c,a.port); url=f'http://127.0.0.1:{server.server_port}'
-        if a.remote_ip:
-            remote_server=make_server(c,server.server_port,a.remote_ip,RemoteAccess(password,a.remote_previews)); remote_url=f'http://{a.remote_ip}:{server.server_port}'
-            c.remote_info={'url':remote_url,'control':a.remote_control,'previews':a.remote_previews}
-            threading.Thread(target=remote_server.serve_forever,daemon=True).start()
-            print(f'UNENCRYPTED trusted LAN dashboard: {remote_url} | operator login: {a.remote_control} | shared previews: {a.remote_previews}',flush=True)
-        print(f'FrameGuard Live v0.12.0 | {url}\nData: {a.data_dir}\nCtrl+C to stop. All automatic actions start disarmed.',flush=True)
-        if not a.no_browser: threading.Timer(.5,lambda:webbrowser.open(url)).start()
-        try: server.serve_forever()
-        except KeyboardInterrupt: pass
-    finally:
-        if remote_server: remote_server.shutdown(); remote_server.server_close()
-        if server: server.server_close()
-        if incoming: incoming.close()
-        c.close()
+        with InstanceLock(a.data_dir):
+            c=Controller(a.data_dir); remote_server=None; server=None; incoming=None
+            try:
+                override=None if a.osc_listen is None else {'enabled':bool(a.osc_listen),'bind':a.osc_bind,'port':a.osc_listen or 53010,'allow':a.osc_allow}
+                incoming=OSCService(c,override); c.incoming_service=incoming
+                if incoming.listener: print(f'Incoming OSC: {incoming.listener.bind}:{incoming.listener.port}',flush=True)
+                elif incoming.error or incoming.config_error: print('Incoming OSC unavailable: '+(incoming.error or incoming.config_error),flush=True)
+                server=make_server(c,a.port); url=f'http://127.0.0.1:{server.server_port}'
+                if a.remote_ip:
+                    remote_server=make_server(c,server.server_port,a.remote_ip,RemoteAccess(password,a.remote_previews)); remote_url=f'http://{a.remote_ip}:{server.server_port}'
+                    c.remote_info={'url':remote_url,'control':a.remote_control,'previews':a.remote_previews}
+                    threading.Thread(target=remote_server.serve_forever,daemon=True).start()
+                    print(f'UNENCRYPTED trusted LAN dashboard: {remote_url} | operator login: {a.remote_control} | shared previews: {a.remote_previews}',flush=True)
+                print(f'FrameGuard Live v0.12.0 | {url}\nData: {a.data_dir}\nCtrl+C to stop. All automatic actions start disarmed.',flush=True)
+                if not a.no_browser: threading.Timer(.5,lambda:webbrowser.open(url)).start()
+                try: server.serve_forever()
+                except KeyboardInterrupt: pass
+            finally:
+                if remote_server: remote_server.shutdown(); remote_server.server_close()
+                if server: server.server_close()
+                if incoming: incoming.close()
+                c.close()
+    except RuntimeError as e:
+        p.exit(1,str(e)+'\n')
 
 if __name__=='__main__': main()

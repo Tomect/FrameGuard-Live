@@ -66,6 +66,10 @@ static int watch(const char* name,const char* address,double preview_interval,do
     NDIlib_recv_destroy(receiver);NDIlib_destroy();return 0;
 }
 int main(int argc,char** argv){
+    if(argc==2 && std::string(argv[1])=="self-test"){
+        if(!NDIlib_initialize()){std::cerr<<"NDI initialisation failed\n";return 1;}
+        NDIlib_destroy();std::cout<<"NDI runtime initialised successfully\n";return 0;
+    }
     if(argc>=2 && std::string(argv[1])=="watch"){
         if(argc!=4 && argc!=5 && argc!=8)return 2;
         double interval=0,black=-1,freeze=-1,gap=.35;
