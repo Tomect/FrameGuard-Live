@@ -3,6 +3,7 @@ from pathlib import Path
 from . import config, osc, monitor, ndi, network
 from .state import CameraState
 from .alerts import Alerts
+from .health import Health
 
 NETWORK_CHECK_INTERVAL = 5.0
 NETWORK_LABELS = {
@@ -24,6 +25,7 @@ class Controller:
         self.show=config.validate_show(json.loads(self.path.read_text())) if self.path.exists() else config.validate_show({})
         self.global_active=False; self.global_latched=False; self.global_result='No action requested'; self.remote_info={}
         self.alerts=Alerts(self.show['audio'],self.dir); self.states={}; self.workers={}; self.threads=[]; self.closed=False
+        self.camera_threads={}; self.stats_threads={}; self.observation_times={}; self.osc_counts={'sent':0,'errors':0}; self.incoming_service=None; self.health=Health()
         with self.lock:
             for c in self.show['cameras']: self._start(c)
             self.log('','Application started — automatic actions disarmed')
@@ -35,9 +37,9 @@ class Controller:
         s=s or CameraState(running=c['enabled']); self.states[c['id']]=s
         if not c['enabled']: return
         stop=threading.Event(); self.workers[c['id']]=stop
-        thread=threading.Thread(target=self._worker,args=(c,s,stop),daemon=True,name='camera-'+c['id'][:8]); self.threads=[t for t in self.threads if t.is_alive()]; self.threads.append(thread); thread.start()
+        thread=threading.Thread(target=self._worker,args=(c,s,stop),daemon=True,name='camera-'+c['id'][:8]); self.threads=[t for t in self.threads if t.is_alive()]; self.threads.append(thread); self.camera_threads[c['id']]=thread; self.observation_times[c['id']]=time.monotonic(); thread.start()
         if self.stats_probe and c['net_enabled']:
-            t=threading.Thread(target=self._stats_worker,args=(c,s,stop),daemon=True,name='stats-'+c['id'][:8]); self.threads.append(t); t.start()
+            t=threading.Thread(target=self._stats_worker,args=(c,s,stop),daemon=True,name='stats-'+c['id'][:8]); self.threads.append(t); self.stats_threads[c['id']]=t; t.start()
 
     def _stats_worker(self,c,s,stop):
         ip=(ndi.source_ip(c['ndi_address']) or c['ip']) if c['method']=='ndi' else c['ip']
@@ -59,6 +61,7 @@ class Controller:
             if stop.wait(c['net_interval']): return
 
     def _stop(self,id):
+        self.camera_threads.pop(id,None); self.stats_threads.pop(id,None); self.observation_times.pop(id,None)
         stop=self.workers.pop(id,None)
         if stop: stop.set()
         s=self.states.pop(id,None)
@@ -77,6 +80,7 @@ class Controller:
                 with self.lock:
                     if self.closed or stop.is_set() or self.states.get(c['id']) is not s: return
                     if not s.running: continue
+                    self.observation_times[c['id']]=time.monotonic()
                     old_res=(s.diagnostics.get('width'),s.diagnostics.get('height'))
                     res=(diagnostics.get('width'),diagnostics.get('height'))
                     if all(res) and res!=old_res:
@@ -179,7 +183,25 @@ class Controller:
             if updated:
                 self.commit(new,confirmed=True)
                 for name in updated: self.log(name,'NDI discovery updated disarmed source address')
-            return {'sources':sources,'updated':updated,'pending':pending,'show':self.show}
+            # Annotate the discovered source with its exact configured identity
+            # and worker state. Running a worker is not proof of healthy video.
+            annotated=[]
+            for src in sources:
+                assignments=[]; review=[]
+                unique=sum(x['name']==src['name'] for x in sources)==1
+                for camera in self.show['cameras']:
+                    if camera['method']!='ndi' or camera['ndi_name']!=src['name']: continue
+                    endpoint=camera['ndi_address']
+                    exact=bool(endpoint and src['address'] and endpoint==src['address'])
+                    if not exact and not (unique and not endpoint):
+                        review.append(camera['name']); continue
+                    state=self.states[camera['id']]
+                    worker=self.camera_threads.get(camera['id'])
+                    assignments.append({'id':camera['id'],'name':camera['name'],'running':state.running,
+                                        'monitoring':bool(state.running and camera['enabled'] and worker and worker.is_alive() and not state.error),
+                                        'armed':state.armed,'health':state.health,'error':state.error})
+                annotated.append({**src,'assignments':assignments,'identity_review':review})
+            return {'sources':annotated,'updated':updated,'pending':pending,'show':self.show}
 
     def _global_counts(self):
         g=self.show['global_fallback']; now=time.monotonic()
@@ -194,8 +216,10 @@ class Controller:
             self.global_result='External restoration acknowledged (no OSC configured)'; self.log('',self.global_result); return
         try:
             self.sender(g['osc_host'],g['osc_port'],address,g[kind+'_args'])
+            self.osc_counts['sent']+=1
             self.global_result=f'Global {kind} OSC sent (unverified)'; self.log('',self.global_result+' '+address)
         except Exception as e:
+            self.osc_counts['errors']+=1
             self.global_result=f'Global {kind} OSC send error: {e}'; self.log('',self.global_result); raise
 
     def _evaluate_global(self):
@@ -240,8 +264,10 @@ class Controller:
                 continue
             try:
                 self.sender(c['osc_host'],c['osc_port'],address,c[action+'_args'])
+                self.osc_counts['sent']+=1
                 self.log(c['name'],f'{"TEST " if test else ""}{action}: OSC sent (unverified) {address} → {c["osc_host"]}:{c["osc_port"]}')
             except Exception as e:
+                self.osc_counts['errors']+=1
                 self.log(c['name'],f'{action}: OSC send error: {e}')
                 if not test: s.output=f'{action.capitalize()} send error'
 
@@ -319,6 +345,8 @@ class Controller:
             if t and t['token']==token: return t['png']
             return None
 
+    def ndi_available_for_health(self): return ndi.available()
+
     def snapshot(self):
         with self.lock:
             now=time.monotonic(); result=[]
@@ -328,7 +356,7 @@ class Controller:
                 result.append({'thumbnail':t['token'] if t else None,'failure_reason':s.failure_reason if s.health=='failed' else '', 'flash':s.flash(now),'flash_phase':s.flash(now) and int(now-s.failed_at)%2==0,'id':c['id'],'armed':s.armed,'running':s.running,'health':s.health,'colour':colour,'status':label,'failures':len(s.failures),'inhibited':s.inhibited,'output':s.output,'error':s.error,'diagnostics':s.diagnostics,'network_check':s.network_check,'network_stats':s.network_stats,'elapsed':round(now-s.failed_at) if s.health=='failed' and s.failed_at is not None else round(now-s.recovered_at) if s.recovered_at is not None else None})
             events=[dict(zip(('stamp','camera','message'),r)) for r in self.db.execute('SELECT stamp,camera,message FROM events ORDER BY id DESC LIMIT 100')]
             armed,failed,required,met=self._global_counts()
-            return {'show':self.show,'states':result,'events':events,'ndi_available':ndi.available(),'alerts':self.alerts.snapshot(),'global':{'active':self.global_active,'latched':self.global_latched,'armed':armed,'failed':failed,'required':required,'met':met,'result':self.global_result},'remote':self.remote_info}
+            return {'show':self.show,'states':result,'events':events,'ndi_available':ndi.available(),'alerts':self.alerts.snapshot(),'global':{'active':self.global_active,'latched':self.global_latched,'armed':armed,'failed':failed,'required':required,'met':met,'result':self.global_result},'remote':self.remote_info,'system_health':self.health.snapshot(self,now),'incoming_osc':self.incoming_service.snapshot() if self.incoming_service else None}
 
     def close(self):
         with self.lock:

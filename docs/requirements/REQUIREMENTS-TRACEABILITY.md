@@ -13,3 +13,13 @@ Recovery IDs refer to SRS.md, not original requirement identifiers. Implementati
 | REC-20 | alerts.py, README.md, extras.py | spoken alert tests added; v0.11 suite pending |
 
 All paths under watchdog unless otherwise specified. Confirm exact implementation and test results during review; no full compliance claim.
+
+| FGL-OSC-001–004 | watchdog/incoming.py, config.py, server.py, index.html | test_observability.py; physical restart, alias, acknowledgement and rejection tests pending |
+| FGL-HLT-001–002 | watchdog/health.py, controller.py, index.html | test_observability.py; stale worker and resource tests pending |
+
+| FGL-UI-001–002 | watchdog/index.html, controller.py | browser_smoke.py, test_ndi.py; execution pending |
+
+| FGL-OSC-005 | watchdog/incoming.py, server.py, index.html, health.py | test_observability.py test_listener_stop_resume; execution pending |
+
+## v0.12.0 verification update
+Maintainer reported two consecutive clean regression runs (first explicitly 77/77), including observability and NDI discovery tests, and both dashboard syntax checks. This supersedes pending automated unittest execution notes for the tested development baseline. Browser smoke and individual physical acceptance evidence remain outstanding. See ../testing/TEST-RESULTS.md.

@@ -1,4 +1,4 @@
-# FrameGuard Live v0.11.0 — development release
+# FrameGuard Live v0.12.0 — development pre-release
 
 ## AI-generated software
 
@@ -6,23 +6,23 @@
 
 ## Operational integration preview
 
-This development branch adds selectable alert sounds (bundled tone, macOS system sounds, spoken camera names followed by the confirmed failure mode, or imported PCM WAV up to 1 MiB/15 seconds), and volume for afplay sounds. Save alert settings before testing; spoken alerts use macOS speech volume. Each active camera is announced separately with its confirmed failure reason (e.g. “Stage left: NDI signal lost”, “Stage right: Black video detected”). Repeating announcements use the latest confirmed reason; a reason change alone does not trigger a new alert or OSC action. Acknowledged/recovered cameras are removed from announcements. Sound output remains the system default. Custom WAVs are stored locally and not included in configuration exports. Show library saves named snapshots and loads only while disarmed and global fallback reset; current show still autosaves to show.json. Templates retain monitoring settings, not source identities or OSC action addresses. Snapshots and templates are explicit saves, not linked autosave profiles. The local dashboard includes a five-minute RTT graph, manual network test, and sanitised diagnostics ZIP (no raw logs, names, addresses or OSC payloads). Remote features are unchanged.
+The application supports selectable alert sounds (bundled tone, macOS system sounds, spoken camera names followed by the confirmed failure mode, or imported PCM WAV up to 1 MiB/15 seconds), and volume for afplay sounds. Save alert settings before testing; spoken alerts use macOS speech volume. Each active camera is announced separately with its confirmed failure reason (e.g. “Stage left: NDI signal lost”, “Stage right: Black video detected”). Repeating announcements use the latest confirmed reason; a reason change alone does not trigger a new alert or OSC action. Acknowledged/recovered cameras are removed from announcements. Sound output remains the system default. Custom WAVs are stored locally and not included in configuration exports. Show library saves named snapshots and loads only while disarmed and global fallback reset; current show still autosaves to show.json. Templates retain monitoring settings, not source identities or OSC action addresses. Snapshots and templates are explicit saves, not linked autosave profiles. The local dashboard includes a five-minute RTT graph, manual network test, and sanitised diagnostics ZIP (no raw logs, names, addresses or OSC payloads). Remote access remains optional.
 
-Incoming OSC is disabled by default. Enable locally with `./Launch\\ FrameGuard\\ Live.command --osc-listen 53010`. For LAN, specify `--osc-bind <Mac private IPv4> --osc-allow <sender IPv4>`; repeat allow for multiple hosts. Only exact source IPs and argument-free messages accepted. `/frameguard/arm`, `/frameguard/disarm`, `/frameguard/monitor/start`, `/frameguard/monitor/stop`, `/frameguard/audio/mute`, `/frameguard/audio/unmute`, `/frameguard/audio/ack`, `/frameguard/camera/<UUID>/arm|disarm|fail|restore|reset`, `/frameguard/global/restore`, `/frameguard/global/reset`. Commands requiring confirmation are rejected rather than bypassing it; use local GUI to confirm. UDP allowlisting is not cryptographic authentication; trusted isolated LAN only. No confirmation queue or response protocol yet.
+Incoming OSC is disabled by default. Open **Incoming OSC → OSC settings**, enable the listener, save while disarmed and restart normally. The default bind/port is `127.0.0.1:53010`; LAN requires a specific private IPv4 and explicit source allowlist. CLI `--osc-listen 53010` overrides saved settings for the session; `--osc-listen 0` disables it for that session. Only exact allowed sources and argument-free messages are accepted. `/frameguard/arm`, `/frameguard/disarm`, `/frameguard/monitor/start`, `/frameguard/monitor/stop`, `/frameguard/audio/mute`, `/frameguard/audio/unmute`, `/frameguard/audio/ack`, `/frameguard/camera/<UUID-or-alias>/arm|disarm|fail|restore|reset`, `/frameguard/global/restore`, `/frameguard/global/reset`. Commands requiring confirmation are rejected rather than bypassing it; use local GUI to confirm. Optional reply port sends `/frameguard/reply` with status, command and reason; this is not confirmation of QLab execution. UDP allowlisting is not cryptographic authentication; trusted isolated LAN only.
 
-Deferred: per-event/per-camera sound overrides, independent output-device routing, full settings inheritance, linked autosave profiles, longer history and multi-metric charts, full diagnostic log export, remote physical validation. macOS playback and native NDI remain unverified for this release. Local startup has been confirmed by the maintainer following the indentation correction. The full regression suite and physical acceptance tests for v0.11.0 have not yet been completed. This is a development pre-release, not a production-approved release.
+Deferred: per-event/per-camera sound overrides, independent output-device routing, full settings inheritance, linked autosave profiles, longer history and multi-metric charts, full diagnostic log export, automatic worker restart and QLab cue verification. Maintainer reported two consecutive clean 77-test runs, JavaScript syntax checks for both dashboards passed on the first clean run, and satisfactory local testing. Individual physical acceptance results, browser smoke, remote LAN, eight-camera endurance and distribution verification are not fully evidenced. This is a development pre-release, not a production-approved release.
 
-**Not production-approved.** Functional baseline: NDW-SRS-001 v1.0, 29 November 2026. This release renames the product, adds continuous network telemetry and extended loss diagnostics, and prepares the source for version control. It retains global fallback, optional LAN dashboard access, audio, thumbnails and video integrity.
+**Not production-approved.** Functional baseline: NDW-SRS-001 v1.0, 29 November 2026. This release adds incoming OSC controls, application health diagnostics, an automatic armed view and annotated NDI discovery. It retains the previously introduced network telemetry and extended loss diagnostics. It retains global fallback, optional LAN dashboard access, audio, thumbnails and video integrity.
 
 ## Upgrade on Apple Silicon macOS
 
 1. Stop the previous version in Terminal with Ctrl+C. Export your configuration first if desired. Keep the old folder intact.
-2. Extract this ZIP to `~/Downloads/frameguard-live-v0.11.0`. On first launch, the old `NDI Watchdog` data directory is copied to `FrameGuard Live` if the new directory does not already exist. The original is retained; stop the previous version first. existing cameras retain their monitoring method, names, IDs, OSC commands and timing settings. All actions start disarmed. Do not run two instances against the same directory.
+2. Extract this ZIP to `~/Downloads/frameguard-live-v0.12.0`. On first launch, the old `NDI Watchdog` data directory is copied to `FrameGuard Live` if the new directory does not already exist. The original is retained; stop the previous version first. Existing cameras retain their monitoring method, names, IDs, OSC commands and timing settings. All actions start disarmed. Do not run two instances against the same directory.
 3. Double-click **Launch FrameGuard Live.command**. The launcher selects Python 3.10+ (prefers Homebrew 3.13) and builds the helper locally if needed. The official macOS NDI SDK must already be installed for the native features. No pip packages are required.
 4. If the launcher fails or macOS refuses to open it, use Terminal:
 
 ```bash
-cd ~/Downloads/frameguard-live-v0.11.0
+cd ~/Downloads/frameguard-live-v0.12.0
 ./ndi_probe/build.sh
 /opt/homebrew/bin/python3.13 -m watchdog.server
 ```
@@ -64,7 +64,7 @@ Use a test workspace and separate global cues that are intentionally designed to
 Remote access is disabled by default. The ordinary launcher binds only to `127.0.0.1`. To enable it, stop the current instance and double-click **Launch Remote Dashboard.command**. Enter the Mac's private IPv4 address on the show network (not the camera's address). Choose whether to enable operator control and share previews; both default to no. The launcher starts a separate LAN listener on the specified interface, with the same port as localhost. If control is enabled, enter a unique session password of 12–256 characters twice in Terminal (not echoed). Alternatively:
 
 ```bash
-cd ~/Downloads/frameguard-live-v0.11.0
+cd ~/Downloads/frameguard-live-v0.12.0
 # Replace the example with the monitoring Mac's IPv4 address:
 ./Launch\ FrameGuard\ Live.command --remote-ip 192.168.1.100
 # Optional operator control and shared thumbnails:
@@ -147,3 +147,9 @@ See [distribution checklist](docs/DISTRIBUTION.md), [Git setup](docs/GIT-RELEASE
 
 ## Engineering documentation
 See [documentation index](docs/README.md), [recovered requirements](docs/requirements/SRS.md), [elicitation archive](docs/elicitation/2026-11-29-requirements-elicitation.md) and [AI development instructions](AGENTS.md). The original baseline remains authoritative; recovered summaries are not verbatim transcripts.
+
+## v0.12.0 — OSC and application health
+Incoming OSC settings persist separately from the show. Save while disarmed and restart to apply. Session-only Stop listening / Resume listening is available without restart; confirmation is required while armed or global fallback latched. Camera monitoring, arming and outgoing OSC continue unchanged. Counters and last 50 messages are retained during stop/resume and reset at restart. Camera aliases supplement UUIDs; copy command references from the local dashboard. System health reports process CPU, peak RSS, disk space, worker liveness and observation age, audio, database and incoming/outgoing OSC counts. No automatic restart or rearm. Any armed camera switches the dashboard into a camera-first view, hiding setup controls and collapsing supplementary panels. Mute, acknowledgement and operational controls remain available. Disarming all restores setup. NDI scans distinguish actively monitored, assigned but not monitored, ambiguous and unassigned sources.
+
+Verification: see [test results](docs/testing/TEST-RESULTS.md). Development pre-release, not production-approved.
+

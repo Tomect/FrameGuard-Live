@@ -14,3 +14,19 @@ All items initially NOT VERIFIED for v0.11.0 unless explicitly recorded.
 - [ ] AT-12: diagnostic ZIP excludes credentials, addresses, names and payloads.
 - [ ] AT-13: eight cameras concurrent with QLab; timing targets and 12 h soak.
 - [ ] AT-14: native runtime installation on clean supported Mac; licence/signing checks.
+
+## v0.12 additional tests (pending)
+- [ ] AT-15: save disabled/enable settings, restart normally, verify CLI override and bind-error visibility.
+- [ ] AT-16: unique alias, UUID, duplicate rejection, copy reference and unknown alias.
+- [ ] AT-17: malformed, unexpected args, unauthorized source, bounded history, confirmation rejected; optional reply status and no reply to unauthorized input.
+- [ ] AT-18: health metrics, worker start/stop, stale/dead worker fault, send error counter, no unexpected OSC or auto-rearm; verify remote does not expose local diagnostics.
+
+- [ ] AT-19: system health incoming OSC counts match the detailed listener panel for accepted and rejected datagrams; counters reset on application restart.
+
+- [ ] AT-20: arm any camera via UI/OSC, verify setup hidden, cameras prominent, mute/ack and manual/global controls retained; diagnostic panels collapsed but expandable; disarm all and verify setup restored; reload while armed.
+- [ ] AT-21: scan NDI with assigned monitored, stopped/disabled, unassigned and duplicate-name/different-endpoint sources; verify labels, names and no false match. Existing armed endpoint change confirmation unchanged.
+
+- [ ] AT-22: stop incoming OSC, verify listener status and rejection of further external actions without affecting camera monitoring/outgoing OSC; resume, verify commands and retained counts; verify armed confirmation and startup settings unchanged.
+
+## v0.12.0 baseline note
+Maintainer reported satisfactory local testing and authorised merge on 30 November 2026. Specific physical checklist items were not individually reported, so unchecked items remain unverified at item level. Automated verification evidence is in TEST-RESULTS.md.

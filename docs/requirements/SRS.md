@@ -25,3 +25,17 @@ Status: partial recovery from conversation summaries; original wording, numberin
 | REC-20 | Later amendments: custom/spoken audio, camera name then failure mode, GitHub source and AI disclosure. |
 
 Priority classifications were proposed but not separately approved. Recover the original 160 entries and 59 decisions before declaring complete traceability.
+
+## v0.12 proposed amendments (user requested OSC and system health improvements)
+- FGL-OSC-001: persistent application-level listener settings; default disabled, explicit private bind/allowlist; changes saved only disarmed and global reset, restart required; CLI session override.
+- FGL-OSC-002: unique optional camera aliases, UUID compatibility, copyable command reference.
+- FGL-OSC-003: session receive/accept/reject counts, bounded 50-entry local history, rejection reason; no remote exposure.
+- FGL-OSC-004: optional explicit reply UDP port, off by default; supported command status only, no reply to malformed or unauthorised packets. Not cue delivery verification.
+- FGL-HLT-001: local process uptime, CPU, peak RSS, available disk, worker health/observation freshness, audio, database, remote configuration, outgoing OSC counts.
+- FGL-HLT-002: health reporting is observational; no automatic worker restart or rearm. Stale threshold provisional max(5s, failure timeout+2s). No change to fallback semantics.
+
+
+- FGL-UI-001: automatically prioritise cameras whenever any camera is armed (including OSC); hide configuration controls, collapse supplementary panels on transition, retain mute/acknowledgement and manual/global operational controls; restore setup when all cameras disarmed.
+- FGL-UI-002: NDI scan shall distinguish matched monitored, matched non-monitoring, unassigned and identity-review sources using exact identity and worker status; monitoring status is not video health.
+
+- FGL-OSC-005: local operator may stop/resume an enabled incoming OSC listener for the current session; confirmation required while armed or global latch active; preserve statistics/history, saved startup settings, camera state and outgoing OSC.

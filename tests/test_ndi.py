@@ -58,4 +58,28 @@ class NativeTests(unittest.TestCase):
             try:
                 req=urllib.request.Request(base+'/api/ndi/scan',b'{}',{'Origin':base,'Content-Type':'application/json'});self.assertEqual(json.load(urllib.request.urlopen(req))['sources'][0]['name'],'S')
             finally:server.shutdown();server.server_close();c.close()
+    def test_discovery_assignment_status(self):
+        sources=[{'name':'S1','address':'192.168.1.7:5963','ip':'192.168.1.7'},
+                 {'name':'S2','address':'192.168.1.8:5963','ip':'192.168.1.8'},
+                 {'name':'S3','address':'192.168.1.9:5963','ip':'192.168.1.9'},
+                 {'name':'S1','address':'192.168.1.10:5963','ip':'192.168.1.10'}]
+        def observations(camera,stop):
+            while not stop.is_set():
+                yield True,None,{},''
+                stop.wait(.05)
+        with tempfile.TemporaryDirectory() as d, patch.object(ndi,'scan',return_value=sources), patch.object(ndi,'observations',side_effect=observations):
+            ctl=Controller(d,probe=lambda ip:True)
+            try:
+                ctl.commit({'cameras':[{'name':'A','method':'ndi','ndi_name':'S1','ndi_address':sources[0]['address']},
+                                       {'name':'B','method':'ndi','ndi_name':'S2','ndi_address':sources[1]['address'],'enabled':False}]})
+                out=ctl.discover()['sources']
+                self.assertTrue(out[0]['assignments'][0]['monitoring'])
+                self.assertEqual(out[0]['assignments'][0]['name'],'A')
+                self.assertFalse(out[1]['assignments'][0]['monitoring'])
+                self.assertEqual(out[2]['assignments'],[])
+                self.assertEqual(out[3]['assignments'],[])
+                self.assertEqual(out[3]['identity_review'],['A'])
+                ctl.command('stop_all')
+                self.assertFalse(ctl.discover()['sources'][0]['assignments'][0]['monitoring'])
+            finally: ctl.close()
 if __name__=='__main__':unittest.main()
