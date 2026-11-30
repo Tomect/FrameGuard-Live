@@ -1,5 +1,7 @@
 # FrameGuard Live v0.13.0-dev — macOS app candidate
 
+![FrameGuard Live](assets/branding/frameguard-live-horizontal-white.png)
+
 ## AI-generated software
 
 **FrameGuard Live is an AI-generated application**, developed using OpenAI ChatGPT under the direction of TEC Team. Its source code, architecture, documentation and tests are AI-generated with human oversight. Independently verify suitability, security and reliability before use in live productions.

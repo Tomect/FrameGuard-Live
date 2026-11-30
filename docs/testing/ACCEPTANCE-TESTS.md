@@ -32,3 +32,5 @@ All items initially NOT VERIFIED for v0.11.0 unless explicitly recorded.
 Maintainer reported satisfactory local testing and authorised merge on 30 November 2026. Specific physical checklist items were not individually reported, so unchecked items remain unverified at item level. Automated verification evidence is in TEST-RESULTS.md.
 
 - [ ] AT-23: full SDK app build on arm64, signature and frozen self-test, extract/install on clean macOS 15+ without Python/Homebrew/SDK; launch, discovery, reception, local/remote OSC, audio, persistence, quit/reopen and duplicate launch; verify no unintended outgoing commands.
+
+- [ ] AT-24: verify branded header and tab icon on local/remote Safari and Chromium in both themes, armed view stays compact, iOS home-screen icon, and packaged asset availability; verify unknown asset URLs denied and remote permissions unchanged.

@@ -21,3 +21,5 @@ Place this folder at `assets/branding/` in the repository.
 README image: `![FrameGuard Live](assets/branding/frameguard-live-horizontal-white.png)`
 
 PyInstaller: add `--icon "$ROOT/assets/branding/frameguard-live.icns"` to the existing build command in `scripts/build-macos-app.sh` (before the Python entry point). Rebuild and verify the app icon in Finder and Dock on macOS.
+
+The macOS build now uses the .icns automatically. Local and remote browser headers use the white-backed horizontal logo for consistent contrast; 32px PNG is used as browser favicon and 256px PNG as Apple touch icon. Only these three files are served by explicit static routes and included in the dashboard runtime package.

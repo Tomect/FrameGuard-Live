@@ -1,6 +1,7 @@
 # Change log
 
 ## v0.13.0-dev — macOS app candidate
+- Use approved horizontal branding on local and remote dashboards, compact in armed view; add browser and Apple touch icons, bundled static assets and allowlisted HTTP routes. No changes to show-control behaviour.
 - Add native Cocoa lifecycle wrapper, PyInstaller arm64 build, local NDI staging, signature verification and frozen smoke test; shared directory lock and SDK-independent CI packaging. Full SDK/clean-target testing pending.
 
 ## Unreleased — repository maintenance
