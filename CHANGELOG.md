@@ -1,5 +1,11 @@
 # v0.11.0 — development pre-release (2026-11-29)
 
+## 0.12.0-dev — 2026-11-30
+- Persistent incoming OSC settings, restart to apply; command aliases, counters, bounded rejection history, optional acknowledgements.
+- Local system health dashboard and session OSC send counters; no automatic rearm or restart.
+- User-confirmed v0.11 application-wide arm/disarm, monitor start/stop and mute/unmute.
+- New regression tests authored; execution pending.
+
 - Local startup confirmed by the maintainer after correcting an indentation regression in the spoken-alert update. Full regression and physical acceptance tests remain outstanding; not production-approved.
 
 - Configurable alert sound, volume, spoken camera names followed by confirmed failure reasons, and local PCM WAV import.

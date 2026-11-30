@@ -10,6 +10,8 @@ def validate_camera(raw):
     c={**DEFAULTS,**raw}
     c['id']=str(uuid.UUID(c['id'])) if c.get('id') else str(uuid.uuid4())
     c['name']=str(c.get('name','')).strip()
+    c['osc_alias']=str(c.get('osc_alias','')).strip().lower()
+    if c['osc_alias'] and not re.fullmatch(r'[a-z0-9_-]{1,32}',c['osc_alias']): raise ValueError('OSC alias must be 1–32 letters, digits, hyphens or underscores')
     if not c['name'] or len(c['name'])>100: raise ValueError('Camera name must contain 1–100 characters')
     if c['method'] not in ('ip','ndi'): raise ValueError('Invalid monitoring method')
     c['ip']=ipv4(c['ip']) if c.get('ip') else ''
@@ -36,7 +38,7 @@ def validate_camera(raw):
     for k in ('ndi_name','ndi_address'):
         if len(c[k])>500 or any(ord(ch)<32 for ch in c[k]): raise ValueError('Invalid NDI source identity')
     if c['method']=='ndi' and not c['ndi_name']: raise ValueError('NDI monitoring requires a source name')
-    keys=['id','name','ip','enabled','ndi_name','ndi_address','failure','restore','failure_args','restore_args',*DEFAULTS]
+    keys=['id','name','osc_alias','ip','enabled','ndi_name','ndi_address','failure','restore','failure_args','restore_args',*DEFAULTS]
     return {k:c[k] for k in keys}
 
 def validate_global(raw):
@@ -60,6 +62,8 @@ def validate_show(raw):
     if not name or len(name)>100: raise ValueError('Invalid show name')
     cams=[validate_camera(c) for c in raw.get('cameras',[])]
     if len({c['id'] for c in cams})!=len(cams): raise ValueError('Duplicate camera IDs')
+    aliases=[c['osc_alias'] for c in cams if c['osc_alias']]
+    if len(set(aliases))!=len(aliases): raise ValueError('Camera OSC aliases must be unique')
     audio=raw.get('audio',{})
     mode=audio.get('mode','off')
     if mode not in ('off','once','repeat'): raise ValueError('Invalid alert mode')

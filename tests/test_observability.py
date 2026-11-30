@@ -1,0 +1,50 @@
+import tempfile, unittest, socket, time, json
+from watchdog import incoming, osc, config
+from watchdog.controller import Controller
+
+class Observability(unittest.TestCase):
+    def test_aliases(self):
+        c=config.validate_show({'cameras':[{'name':'A','ip':'127.0.0.1','osc_alias':'Stage-L'}]})
+        self.assertEqual(c['cameras'][0]['osc_alias'],'stage-l')
+        with self.assertRaises(ValueError): config.validate_show({'cameras':[{'name':'A','ip':'127.0.0.1','osc_alias':'a'},{'name':'B','ip':'127.0.0.1','osc_alias':'A'}]})
+    def test_udp_and_confirmation(self):
+        with tempfile.TemporaryDirectory() as d:
+            c=Controller(d,probe=lambda ip:True)
+            listener=None
+            try:
+                c.commit({'cameras':[{'name':'A','ip':'127.0.0.1','osc_alias':'a'}]})
+                cid=c.show['cameras'][0]['id']
+                listener=incoming.IncomingOSC(c,'127.0.0.1',0)
+                with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as s:
+                    for p in [osc.packet('/frameguard/camera/a/arm'),osc.packet('/frameguard/camera/a/disarm'),osc.packet('/frameguard/arm',[1]),osc.packet('/frameguard/nope')]:
+                        s.sendto(p,('127.0.0.1',listener.port))
+                    until=time.monotonic()+3
+                    while listener.snapshot()['accepted']+listener.snapshot()['rejected']<4 and time.monotonic()<until: time.sleep(.02)
+                snap=listener.snapshot()
+                self.assertEqual(snap['accepted'],2); self.assertEqual(snap['rejected'],2)
+                self.assertFalse(c.states[cid].armed)
+                self.assertEqual(len(snap['history']),4)
+            finally:
+                if listener: listener.close()
+                c.close()
+    def test_persistence_and_health(self):
+        with tempfile.TemporaryDirectory() as d:
+            c=Controller(d,probe=lambda ip:True)
+            service=incoming.OSCService(c); c.incoming_service=service
+            try:
+                service.configure({'enabled':True,'port':53010})
+                self.assertTrue(service.snapshot()['restart_required'])
+                self.assertFalse(service.snapshot()['listening'])
+                self.assertTrue(json.loads(service.path.read_text())['enabled'])
+                c.commit({'cameras':[{'name':'A','ip':'127.0.0.1'}]})
+                c.command('arm',c.show['cameras'][0]['id'])
+                with self.assertRaises(PermissionError): service.configure({})
+                h=c.snapshot()['system_health']
+                self.assertEqual(h['workers_expected'],1)
+                self.assertEqual(h['workers_alive'],1)
+                c.command('stop_all')
+                self.assertEqual(c.snapshot()['system_health']['workers_expected'],0)
+            finally: service.close(); c.close()
+    def test_lan_and_reply_validation(self):
+        for bad in [{'bind':'0.0.0.0'},{'bind':'192.168.1.2'},{'port':53010,'reply_port':53010},{'allow':['8.8.8.8']}]:
+            with self.assertRaises(ValueError): incoming.validate_settings(bad)

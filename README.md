@@ -147,3 +147,6 @@ See [distribution checklist](docs/DISTRIBUTION.md), [Git setup](docs/GIT-RELEASE
 
 ## Engineering documentation
 See [documentation index](docs/README.md), [recovered requirements](docs/requirements/SRS.md), [elicitation archive](docs/elicitation/2026-11-29-requirements-elicitation.md) and [AI development instructions](AGENTS.md). The original baseline remains authoritative; recovered summaries are not verbatim transcripts.
+
+## v0.12 development — OSC and application health
+Incoming OSC settings are now application-wide and persist in incoming-osc.json. Use Incoming OSC → OSC settings, save while disarmed and restart normally. CLI --osc-listen still overrides settings for a session, including 0 to disable. Optional unique camera aliases supplement UUIDs. The local dashboard lists accepted/rejected messages and counters (last 50, current session only). Optional reply port sends /frameguard/reply with status, command and reason to the authorised source host; disabled by default. Replies acknowledge command handling, not QLab execution. System health reports process CPU, peak RSS, disk space, worker liveness/observation age, audio, database and outgoing OSC send counters. It does not automatically restart or rearm workers. Development branch; verification pending.

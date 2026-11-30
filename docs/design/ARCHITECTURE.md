@@ -10,3 +10,5 @@ Recovered logical architecture; not a code-level audit.
 - Optional LAN HTTP dashboard → read-only or authenticated controls; separate trust boundary, no public internet exposure.
 
 Review concurrency, authentication, local API trust, input validation, runtime dependencies and data redaction before production release.
+
+v0.12: Local OSCService owns persisted settings and optional listener, bounded in-memory receive history; local-only configuration API uses existing Origin/Host guards. Health snapshot observes current worker threads and timestamps, outgoing send counts and cached process resource metrics. Remote projection omits these local diagnostics.

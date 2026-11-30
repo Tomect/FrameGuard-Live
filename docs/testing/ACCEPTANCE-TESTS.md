@@ -14,3 +14,9 @@ All items initially NOT VERIFIED for v0.11.0 unless explicitly recorded.
 - [ ] AT-12: diagnostic ZIP excludes credentials, addresses, names and payloads.
 - [ ] AT-13: eight cameras concurrent with QLab; timing targets and 12 h soak.
 - [ ] AT-14: native runtime installation on clean supported Mac; licence/signing checks.
+
+## v0.12 additional tests (pending)
+- [ ] AT-15: save disabled/enable settings, restart normally, verify CLI override and bind-error visibility.
+- [ ] AT-16: unique alias, UUID, duplicate rejection, copy reference and unknown alias.
+- [ ] AT-17: malformed, unexpected args, unauthorized source, bounded history, confirmation rejected; optional reply status and no reply to unauthorized input.
+- [ ] AT-18: health metrics, worker start/stop, stale/dead worker fault, send error counter, no unexpected OSC or auto-rearm; verify remote does not expose local diagnostics.

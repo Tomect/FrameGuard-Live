@@ -13,3 +13,6 @@ Recovery IDs refer to SRS.md, not original requirement identifiers. Implementati
 | REC-20 | alerts.py, README.md, extras.py | spoken alert tests added; v0.11 suite pending |
 
 All paths under watchdog unless otherwise specified. Confirm exact implementation and test results during review; no full compliance claim.
+
+| FGL-OSC-001–004 | watchdog/incoming.py, config.py, server.py, index.html | test_observability.py; physical restart, alias, acknowledgement and rejection tests pending |
+| FGL-HLT-001–002 | watchdog/health.py, controller.py, index.html | test_observability.py; stale worker and resource tests pending |
