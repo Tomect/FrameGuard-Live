@@ -115,6 +115,9 @@ def self_test(require_ndi=False):
                 with urllib.request.urlopen(session.url+route,timeout=5) as response:
                     assert response.headers.get_content_type()=='image/png'
                     assert response.read(8)==b'\x89PNG\r\n\x1a\n'
+            with urllib.request.urlopen(session.url+'/branding/favicon-v2.ico',timeout=5) as response:
+                assert response.headers.get_content_type()=='image/x-icon'
+                assert response.read(6)==b'\x00\x00\x01\x00\x03\x00'
             from watchdog.alerts import SOUND
             assert SOUND.is_file()
             if require_ndi:

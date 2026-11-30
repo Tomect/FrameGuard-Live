@@ -1,4 +1,4 @@
-import argparse, json, threading, webbrowser, getpass, ipaddress, re, sqlite3, shutil, tempfile, os
+import argparse, json, threading, webbrowser, getpass, ipaddress, re, sqlite3, shutil, tempfile, os, struct
 from contextlib import closing
 from http.cookies import SimpleCookie, CookieError
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -16,9 +16,25 @@ BRANDING=Path(__file__).resolve().parent.parent/'assets'/'branding'
 BRAND_ROUTES={
     '/branding/logo.png':'frameguard-live-horizontal-white.png',
     '/favicon.png':'frameguard-live-icon-32.png',
-    '/favicon.ico':'frameguard-live-icon-32.png',
+    '/branding/favicon-v2.png':'frameguard-live-icon-32.png',
     '/apple-touch-icon.png':'frameguard-live-icon-256.png',
 }
+ICO_ROUTES=('/favicon.ico','/branding/favicon-v2.ico')
+
+def favicon_ico():
+    # Standard ICO directory with PNG-encoded images, not a PNG mislabeled as ICO.
+    images=[]
+    for size in (16,32,64):
+        png=(BRANDING/f'frameguard-live-icon-{size}.png').read_bytes()
+        if png[:8]!=b'\x89PNG\r\n\x1a\n' or struct.unpack('>II',png[16:24])!=(size,size):
+            raise ValueError('Invalid favicon asset')
+        images.append((size,png))
+    offset=6+16*len(images)
+    entries=[]
+    for size,png in images:
+        entries.append(struct.pack('<BBBBHHII',size,size,0,0,1,32,len(png),offset))
+        offset+=len(png)
+    return struct.pack('<HHH',0,1,len(images))+b''.join(entries)+b''.join(png for _,png in images)
 
 def make_server(controller,port=8080,bind='127.0.0.1',remote=None):
     class Handler(BaseHTTPRequestHandler):
@@ -30,7 +46,8 @@ def make_server(controller,port=8080,bind='127.0.0.1',remote=None):
             self.send_response(status); self.send_header('Content-Type',ctype); self.send_header('Content-Length',str(len(data))); self.send_header('Cache-Control',cache); self.send_header('X-Content-Type-Options','nosniff'); self.send_header('X-Frame-Options','DENY'); self.send_header('Referrer-Policy','no-referrer')
             self.send_header('Content-Security-Policy',"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
             if cookie: self.send_header('Set-Cookie',cookie)
-            self.end_headers(); self.wfile.write(data)
+            self.end_headers()
+            if self.command!='HEAD': self.wfile.write(data)
         def host(self): return f'{bind}:{self.server.server_port}'
         def host_ok(self): return self.headers.get('Host')==self.host()
         def token(self):
@@ -44,9 +61,17 @@ def make_server(controller,port=8080,bind='127.0.0.1',remote=None):
                 c=names[s['id']]; diag=s['diagnostics']
                 states.append({k:s[k] for k in ('id','armed','running','health','colour','status','failures','inhibited','output','failure_reason','flash','flash_phase','elapsed')} | {'name':c['name'],'method':c['method'],'thumbnail':s['thumbnail'] if remote.previews else None,'fps':diag.get('fps'),'width':diag.get('width'),'height':diag.get('height'),'network_check':{k:v for k,v in s['network_check'].items() if k in ('status','label','checked_at')} | {'extra':{k:v for k,v in s['network_check'].get('extra',{}).items() if k in ('discovery','tcp','route','gateway')}},'network_stats':{k:v for k,v in s['network_stats'].items() if k in ('samples','latest_ms','mean_ms','min_ms','max_ms','jitter_ms','loss_pct','degraded','reasons','checked_at','interval','window_seconds','unavailable')},'diagnostics':{k:v for k,v in diag.items() if k in ('fps','width','height','frame_age','integrity')}})
             g=snap['global']; return {'name':snap['show']['name'],'states':states,'global':{k:g[k] for k in ('active','latched','armed','failed','required','met')} | {'enabled':snap['show']['global_fallback']['enabled'],'restore_configured':bool(snap['show']['global_fallback']['restore']),'result':g['result']},'alerts':{'muted':snap['alerts']['muted'],'active':len(snap['alerts']['active'])},'operator':remote.valid(self.token()),'control_available':remote.enabled,'previews':remote.previews}
+        def do_HEAD(self):
+            if not self.host_ok(): return self.respond(403,{'error':'Invalid host'})
+            if self.path in BRAND_ROUTES or self.path in ICO_ROUTES: return self.do_GET()
+            return self.respond(404,{'error':'Not found'})
         def do_GET(self):
             if not self.host_ok(): return self.respond(403,{'error':'Invalid host'})
             if self.path=='/': return self.respond(200,(REMOTE_HTML if remote else HTML).read_bytes(),'text/html; charset=utf-8')
+            if self.path in ICO_ROUTES:
+                try: data=favicon_ico()
+                except (OSError,ValueError,struct.error): return self.respond(404,{'error':'Favicon unavailable'})
+                return self.respond(200,data,'image/x-icon','no-cache')
             if self.path in BRAND_ROUTES:
                 try: data=(BRANDING/BRAND_ROUTES[self.path]).read_bytes()
                 except OSError: return self.respond(404,{'error':'Branding asset unavailable'})
