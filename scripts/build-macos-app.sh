@@ -18,7 +18,7 @@ if [[ "$IP_ONLY" == 0 ]]; then
   NOTICE="${NDI_NOTICE_PATH:-$(find "$SDK" -name Processing.NDI.Lib.Licenses.txt -print -quit 2>/dev/null || true)}"
   EULA="${NDI_EULA_PATH:-}"
   [[ -f "$LIB" && -f "$NOTICE" && -f "$EULA" ]] || { echo 'Set NDI_LIB_PATH, NDI_NOTICE_PATH and NDI_EULA_PATH to the actual SDK runtime, notices and licence agreement. No proprietary runtime is downloaded automatically.' >&2; exit 1; }
-  lipo -verify_arch arm64 "$LIB"
+  lipo "$LIB" -verify_arch arm64
   NDI_LIB_PATH="$LIB" ./ndi_probe/build.sh
 fi
 mkdir -p "$ROOT/dist"
@@ -72,7 +72,7 @@ p.write_bytes(plistlib.dumps(d))
 PY
 codesign --force --sign - "$APP"
 codesign --verify --deep --strict --verbose=2 "$APP"
-lipo -verify_arch arm64 "$APP/Contents/MacOS/FrameGuard Live"
+lipo "$APP/Contents/MacOS/FrameGuard Live" -verify_arch arm64
 # Frozen executable self-test, not the build interpreter; isolated temp data.
 if [[ "$IP_ONLY" == 0 ]]; then
   "$APP/Contents/MacOS/FrameGuard Live" --self-test --require-ndi
