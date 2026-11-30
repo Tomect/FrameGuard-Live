@@ -54,3 +54,9 @@ frameguard-show*.json
 frameguard-events*.json
 frameguard-diagnostics*
 frameguard-test-results*.txt
+
+# macOS app packaging
+*.app/
+*.spec
+*.zip.sha256
+.instance.lock
