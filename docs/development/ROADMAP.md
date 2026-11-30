@@ -6,3 +6,5 @@
 - v0.14.0 proposed: security, remote access, eight-camera and endurance verification.
 - v1.0.0: production release only after agreed gates.
 Proposed sequencing, not a commitment or baseline amendment.
+
+- v0.13.0 development: local self-contained Apple Silicon app candidate, Cocoa lifecycle and optional remote dialog; validate IP-only hosted build and full SDK package locally before baseline.
