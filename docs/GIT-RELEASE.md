@@ -13,3 +13,5 @@ git pull --ff-only origin main
 If local generated files have tracked modifications, stop the application, inspect git status and back up or stash those specific files before pulling. Do not discard unrelated source changes. The launcher rebuilds the helper on the next start if the SDK is installed.
 
 Tag only a verified version commit, e.g. `git tag -a v0.12.0 -m "FrameGuard Live development pre-release"`, then `git push origin v0.12.0`. Use separately built, tested and appropriately licensed release artefacts and checksums. Mark development builds as pre-releases. No public distribution approval is implied.
+
+[CI workflow](https://github.com/Tomect/FrameGuard-Live/actions/workflows/test.yml) checks pull requests and main. Before merging a functional PR, review all four matrix jobs. CI does not build or redistribute the proprietary runtime. Enforce required checks via repository settings if available on the private repository plan. CI runner usage may incur costs.

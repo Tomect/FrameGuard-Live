@@ -1,6 +1,7 @@
 # Change log
 
 ## Unreleased — repository maintenance
+- Restore SDK-independent GitHub Actions on Linux/macOS, Python 3.10/3.13; pinned action commits, read-only token, no-skip regression gate, syntax checks and Chromium smoke.
 - Reinstate ignore rules and remove tracked Python bytecode and locally compiled NDI helper. Source and original audio asset retained; no history rewrite.
 - Derive local macOS archive names from VERSION instead of the old hard-coded 0.10.0 label. Packaging still requires local SDK/licence review.
 
