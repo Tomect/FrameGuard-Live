@@ -1,6 +1,7 @@
 # Change log
 
 ## v0.13.0-dev — macOS app candidate
+- Harden source-mode native NDI loading: canonical administrator-controlled SDK paths, no general library fallback or helper rpath, explicit arm64 dependency checks and signing. Rebuild stale source helpers.
 - Replace remaining packaged self-test and build-interpreter assertions with explicit exceptions; check missing runtime assets and desktop regressions under Python -O.
 - Harden frozen dashboard self-test: direct loopback HTTP connection, fixed resource paths, no proxy/redirect handling and explicit response validation (Aikido SSRF finding).
 - Serve real multi-resolution ICO favicons with correct MIME type, versioned browser URLs and static HEAD support; retain PNG and Apple touch icons. Safari visual retest pending.

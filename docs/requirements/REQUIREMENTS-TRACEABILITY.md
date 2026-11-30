@@ -29,3 +29,5 @@ Maintainer reported two consecutive clean regression runs (first explicitly 77/7
 FGL-PKG-001 verification hardening: watchdog/self_test.py and tests/test_desktop_session.py (fixed local destination, proxy independence, redirect rejection, invalid port); regression and frozen CI execution pending.
 
 FGL-PKG-001: verify_runtime and the build interpreter guard must fail explicitly even with Python optimisation; missing sound/NDI regressions and Python -O CI step added. Results pending.
+
+FGL-PKG-001 native dependency hardening: ndi_probe/sdk_paths.py, build.sh and package scripts; tests/test_sdk_paths.py covers permission rejection, pinning and rpath rejection without SDK. Actual arm64 build and load-command verification pending.

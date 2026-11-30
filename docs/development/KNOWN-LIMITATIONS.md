@@ -4,3 +4,5 @@ Two consecutive successful regression runs and satisfactory local testing report
 v0.12.0: settings require restart; no automatic worker restart, live memory/system-wide CPU, native-helper resource accounting or QLab delivery verification. Reply is command handling status only. Incoming counters/history are session-only.
 
 macOS app candidate: actual native SDK bundle and clean-target operation unverified; macOS 15+ arm64 initial target; ad-hoc signature only, no distribution authorisation. Python/third-party licence notice inventory, signing/notarisation and application icon remain outstanding. Older releases do not honour the new data-directory lock.
+
+Source NDI build requires administrator-owned SDK paths without group/world write permissions. Mode checks are not a macOS ACL or vendor signature audit. Trusted local account and source checkout assumed. Native SDK build must be repeated after security hardening; existing directly launched old binaries require rebuild.

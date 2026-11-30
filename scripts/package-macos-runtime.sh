@@ -3,12 +3,13 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 [[ "$(uname -s)" == Darwin && "$(uname -m)" == arm64 ]] || { echo 'Run on Apple Silicon macOS.' >&2; exit 1; }
-SDK="${NDI_SDK_DIR:-/Library/NDI SDK for Apple}"
-LIB="${NDI_LIB_PATH:-$(find "$SDK" /usr/local/lib -name libndi.dylib -print -quit 2>/dev/null || true)}"
+SDK="$(/usr/bin/python3 -I ndi_probe/sdk_paths.py sdk "${NDI_SDK_DIR:-/Library/NDI SDK for Apple}")"
+LIB="${NDI_LIB_PATH:-$(/usr/bin/find "$SDK" -name libndi.dylib -print -quit 2>/dev/null || true)}"
 NOTICE="${NDI_NOTICE_PATH:-$(find "$SDK" -name Processing.NDI.Lib.Licenses.txt -print -quit 2>/dev/null || true)}"
 EULA="${NDI_EULA_PATH:-}"
 [[ -f "$LIB" && -f "$NOTICE" && -f "$EULA" ]] || { echo 'Set NDI_LIB_PATH, NDI_NOTICE_PATH and NDI_EULA_PATH to the installed SDK runtime, third-party notices and actual SDK licence agreement.' >&2; exit 1; }
-lipo "$LIB" -verify_arch arm64
+LIB="$(/usr/bin/python3 -I ndi_probe/sdk_paths.py library "$LIB")"
+  /usr/bin/lipo "$LIB" -verify_arch arm64
 # Build against exactly the runtime that will be staged.
 NDI_LIB_PATH="$LIB" ./ndi_probe/build.sh
 VERSION="$(tr -d '\r\n' < VERSION)"
