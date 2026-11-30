@@ -49,16 +49,19 @@ class Features(unittest.TestCase):
                     a.trigger('B','Stage right','Black video + Frozen video')
                     a.trigger('C','Band','IP unreachable')
                     a.trigger('D','Wide','Video integrity data unavailable')
-                    spoken=a.playback_command()[2]
+                    command=a.playback_command()
+                    self.assertEqual(len(command),2)
+                    self.assertEqual(command[0],'/usr/bin/say')
+                    spoken=command[1]
                     self.assertEqual(spoken,'Stage left: N D I signal lost. Stage right: Black and frozen video detected. Band: IP address unreachable. Wide: Video integrity data unavailable.')
                     a.pending=False
                     a.update_reason('A','Frozen video')
-                    self.assertIn('Stage left: Frozen video detected.',a.playback_command()[2])
+                    self.assertIn('Stage left: Frozen video detected.',a.playback_command()[1])
                     self.assertFalse(a.pending)
-                    a.clear('B'); self.assertNotIn('Stage right',a.playback_command()[2])
+                    a.clear('B'); self.assertNotIn('Stage right',a.playback_command()[1])
                     a.command('ack'); a.update_reason('A','Black video')
                     self.assertEqual(a.reasons,{})
-                    self.assertEqual(a.playback_command(True)[2],'FrameGuard alert test. Example camera: N D I signal lost.')
+                    self.assertEqual(a.playback_command(True),['/usr/bin/say','FrameGuard alert test. Example camera: N D I signal lost.'])
             finally: a.close()
     def test_repeat_and_clear(self):
         plays=[]
