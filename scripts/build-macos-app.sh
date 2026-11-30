@@ -27,8 +27,17 @@ trap 'rm -rf "$STAGE"' EXIT
 "$PY" -m venv "$STAGE/venv"
 V="$STAGE/venv/bin/python"
 "$V" -m pip install -r macos/requirements-build.txt
+ICON="$ROOT/assets/branding/frameguard-live.icns"
+ICON_ARGS=()
+if [[ -f "$ICON" ]]; then
+  ICON_ARGS=(--icon "$ICON")
+  echo "Using FrameGuard Live application icon: $ICON"
+else
+  echo "Warning: branding icon not found at $ICON; using the default application icon." >&2
+fi
 "$V" -m PyInstaller --noconfirm --clean --onedir --windowed --target-arch arm64 \
   --name 'FrameGuard Live' --osx-bundle-identifier uk.co.tect.frameguardlive \
+  ${ICON_ARGS[@]+"${ICON_ARGS[@]}"} \
   --paths "$ROOT" --distpath "$STAGE/dist" --workpath "$STAGE/work" --specpath "$STAGE" \
   --add-data "$ROOT/watchdog/index.html:watchdog" --add-data "$ROOT/watchdog/remote.html:watchdog" \
   --add-data "$ROOT/watchdog/alert.wav:watchdog" "$ROOT/macos/desktop.py"
