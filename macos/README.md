@@ -16,3 +16,17 @@ The dashboard opens in the default browser; the Dock application stays running w
 For SDK-independent build validation only: `./scripts/build-macos-app.sh --ip-only` (no NDI runtime, clearly named archive). Do not use the IP-only build for NDI. No proprietary files or archives belong in Git.
 
 Acceptance: install on a clean Apple Silicon Mac without Python, Homebrew or global SDK runtime; verify launch, NDI initialisation and discovery, actual frame reception, audio, incoming/outgoing OSC, remote dashboard, quit/relaunch, duplicate launch and existing data. A local ad-hoc signature is not Developer ID signing or notarisation; Gatekeeper policy may prevent running on another Mac. Do not disable Gatekeeper globally. Review application and SDK licensing, Python/third-party notices, Developer ID and notarisation before any distribution.
+
+## Dependency lockfile preparation
+
+The root `pyproject.toml` describes the existing macOS Python 3.13 build dependencies and Linux Chromium smoke-test tooling. Generate the universal dependency lock with uv from the repository root:
+
+```sh
+brew install uv
+uv lock
+uv lock --check
+git add uv.lock
+git commit -m "Lock FrameGuard Python tooling dependencies"
+```
+
+The lock includes transitive Python dependencies for the supported tooling environments. The source application still supports Python 3.10+ as previously documented. The existing pip build and CI installation commands are unchanged until the generated lock has been reviewed and integrated; merely generating it does not enforce reproducible builds. NDI, the Python interpreter, macOS and Chromium binaries are outside the Python package lock. Do not hand-author resolved package versions or hashes.
