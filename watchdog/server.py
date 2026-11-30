@@ -1,4 +1,4 @@
-import argparse, json, threading, webbrowser, getpass, ipaddress, re, sqlite3, shutil, tempfile, os
+import argparse, json, threading, webbrowser, getpass, ipaddress, re, sqlite3, shutil, tempfile, os, struct
 from contextlib import closing
 from http.cookies import SimpleCookie, CookieError
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -7,9 +7,34 @@ from .controller import Controller
 from .remote import RemoteAccess
 from . import extras
 from .incoming import OSCService
+from .instance import InstanceLock
 
 HTML=Path(__file__).with_name('index.html')
 REMOTE_HTML=Path(__file__).with_name('remote.html')
+BRANDING=Path(__file__).resolve().parent.parent/'assets'/'branding'
+# Public, immutable-purpose assets only; never map an arbitrary URL to disk.
+BRAND_ROUTES={
+    '/branding/logo.png':'frameguard-live-horizontal-white.png',
+    '/favicon.png':'frameguard-live-icon-32.png',
+    '/branding/favicon-v2.png':'frameguard-live-icon-32.png',
+    '/apple-touch-icon.png':'frameguard-live-icon-256.png',
+}
+ICO_ROUTES=('/favicon.ico','/branding/favicon-v2.ico')
+
+def favicon_ico():
+    # Standard ICO directory with PNG-encoded images, not a PNG mislabeled as ICO.
+    images=[]
+    for size in (16,32,64):
+        png=(BRANDING/f'frameguard-live-icon-{size}.png').read_bytes()
+        if png[:8]!=b'\x89PNG\r\n\x1a\n' or struct.unpack('>II',png[16:24])!=(size,size):
+            raise ValueError('Invalid favicon asset')
+        images.append((size,png))
+    offset=6+16*len(images)
+    entries=[]
+    for size,png in images:
+        entries.append(struct.pack('<BBBBHHII',size,size,0,0,1,32,len(png),offset))
+        offset+=len(png)
+    return struct.pack('<HHH',0,1,len(images))+b''.join(entries)+b''.join(png for _,png in images)
 
 def make_server(controller,port=8080,bind='127.0.0.1',remote=None):
     class Handler(BaseHTTPRequestHandler):
@@ -21,7 +46,8 @@ def make_server(controller,port=8080,bind='127.0.0.1',remote=None):
             self.send_response(status); self.send_header('Content-Type',ctype); self.send_header('Content-Length',str(len(data))); self.send_header('Cache-Control',cache); self.send_header('X-Content-Type-Options','nosniff'); self.send_header('X-Frame-Options','DENY'); self.send_header('Referrer-Policy','no-referrer')
             self.send_header('Content-Security-Policy',"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
             if cookie: self.send_header('Set-Cookie',cookie)
-            self.end_headers(); self.wfile.write(data)
+            self.end_headers()
+            if self.command!='HEAD': self.wfile.write(data)
         def host(self): return f'{bind}:{self.server.server_port}'
         def host_ok(self): return self.headers.get('Host')==self.host()
         def token(self):
@@ -35,9 +61,21 @@ def make_server(controller,port=8080,bind='127.0.0.1',remote=None):
                 c=names[s['id']]; diag=s['diagnostics']
                 states.append({k:s[k] for k in ('id','armed','running','health','colour','status','failures','inhibited','output','failure_reason','flash','flash_phase','elapsed')} | {'name':c['name'],'method':c['method'],'thumbnail':s['thumbnail'] if remote.previews else None,'fps':diag.get('fps'),'width':diag.get('width'),'height':diag.get('height'),'network_check':{k:v for k,v in s['network_check'].items() if k in ('status','label','checked_at')} | {'extra':{k:v for k,v in s['network_check'].get('extra',{}).items() if k in ('discovery','tcp','route','gateway')}},'network_stats':{k:v for k,v in s['network_stats'].items() if k in ('samples','latest_ms','mean_ms','min_ms','max_ms','jitter_ms','loss_pct','degraded','reasons','checked_at','interval','window_seconds','unavailable')},'diagnostics':{k:v for k,v in diag.items() if k in ('fps','width','height','frame_age','integrity')}})
             g=snap['global']; return {'name':snap['show']['name'],'states':states,'global':{k:g[k] for k in ('active','latched','armed','failed','required','met')} | {'enabled':snap['show']['global_fallback']['enabled'],'restore_configured':bool(snap['show']['global_fallback']['restore']),'result':g['result']},'alerts':{'muted':snap['alerts']['muted'],'active':len(snap['alerts']['active'])},'operator':remote.valid(self.token()),'control_available':remote.enabled,'previews':remote.previews}
+        def do_HEAD(self):
+            if not self.host_ok(): return self.respond(403,{'error':'Invalid host'})
+            if self.path in BRAND_ROUTES or self.path in ICO_ROUTES: return self.do_GET()
+            return self.respond(404,{'error':'Not found'})
         def do_GET(self):
             if not self.host_ok(): return self.respond(403,{'error':'Invalid host'})
             if self.path=='/': return self.respond(200,(REMOTE_HTML if remote else HTML).read_bytes(),'text/html; charset=utf-8')
+            if self.path in ICO_ROUTES:
+                try: data=favicon_ico()
+                except (OSError,ValueError,struct.error): return self.respond(404,{'error':'Favicon unavailable'})
+                return self.respond(200,data,'image/x-icon','no-cache')
+            if self.path in BRAND_ROUTES:
+                try: data=(BRANDING/BRAND_ROUTES[self.path]).read_bytes()
+                except OSError: return self.respond(404,{'error':'Branding asset unavailable'})
+                return self.respond(200,data,'image/png','public, max-age=3600')
             if self.path=='/api/status': return self.respond(200,self.remote_status() if remote else controller.snapshot())
             m=re.fullmatch(r'/api/thumbnail/([a-f0-9-]{36})/([a-f0-9]{32})',self.path)
             if m:
@@ -131,26 +169,30 @@ def main():
     if a.data_dir is None:
         a.data_dir=default_data_dir()
         if migrate_legacy(a.data_dir): print('Copied previous application configuration and logs. Original retained.',flush=True)
-    c=Controller(a.data_dir); remote_server=None; server=None; incoming=None
     try:
-        override=None if a.osc_listen is None else {'enabled':bool(a.osc_listen),'bind':a.osc_bind,'port':a.osc_listen or 53010,'allow':a.osc_allow}
-        incoming=OSCService(c,override); c.incoming_service=incoming
-        if incoming.listener: print(f'Incoming OSC: {incoming.listener.bind}:{incoming.listener.port}',flush=True)
-        elif incoming.error or incoming.config_error: print('Incoming OSC unavailable: '+(incoming.error or incoming.config_error),flush=True)
-        server=make_server(c,a.port); url=f'http://127.0.0.1:{server.server_port}'
-        if a.remote_ip:
-            remote_server=make_server(c,server.server_port,a.remote_ip,RemoteAccess(password,a.remote_previews)); remote_url=f'http://{a.remote_ip}:{server.server_port}'
-            c.remote_info={'url':remote_url,'control':a.remote_control,'previews':a.remote_previews}
-            threading.Thread(target=remote_server.serve_forever,daemon=True).start()
-            print(f'UNENCRYPTED trusted LAN dashboard: {remote_url} | operator login: {a.remote_control} | shared previews: {a.remote_previews}',flush=True)
-        print(f'FrameGuard Live v0.12.0 | {url}\nData: {a.data_dir}\nCtrl+C to stop. All automatic actions start disarmed.',flush=True)
-        if not a.no_browser: threading.Timer(.5,lambda:webbrowser.open(url)).start()
-        try: server.serve_forever()
-        except KeyboardInterrupt: pass
-    finally:
-        if remote_server: remote_server.shutdown(); remote_server.server_close()
-        if server: server.server_close()
-        if incoming: incoming.close()
-        c.close()
+        with InstanceLock(a.data_dir):
+            c=Controller(a.data_dir); remote_server=None; server=None; incoming=None
+            try:
+                override=None if a.osc_listen is None else {'enabled':bool(a.osc_listen),'bind':a.osc_bind,'port':a.osc_listen or 53010,'allow':a.osc_allow}
+                incoming=OSCService(c,override); c.incoming_service=incoming
+                if incoming.listener: print(f'Incoming OSC: {incoming.listener.bind}:{incoming.listener.port}',flush=True)
+                elif incoming.error or incoming.config_error: print('Incoming OSC unavailable: '+(incoming.error or incoming.config_error),flush=True)
+                server=make_server(c,a.port); url=f'http://127.0.0.1:{server.server_port}'
+                if a.remote_ip:
+                    remote_server=make_server(c,server.server_port,a.remote_ip,RemoteAccess(password,a.remote_previews)); remote_url=f'http://{a.remote_ip}:{server.server_port}'
+                    c.remote_info={'url':remote_url,'control':a.remote_control,'previews':a.remote_previews}
+                    threading.Thread(target=remote_server.serve_forever,daemon=True).start()
+                    print(f'UNENCRYPTED trusted LAN dashboard: {remote_url} | operator login: {a.remote_control} | shared previews: {a.remote_previews}',flush=True)
+                print(f'FrameGuard Live v0.13.0-dev | {url}\nData: {a.data_dir}\nCtrl+C to stop. All automatic actions start disarmed.',flush=True)
+                if not a.no_browser: threading.Timer(.5,lambda:webbrowser.open(url)).start()
+                try: server.serve_forever()
+                except KeyboardInterrupt: pass
+            finally:
+                if remote_server: remote_server.shutdown(); remote_server.server_close()
+                if server: server.server_close()
+                if incoming: incoming.close()
+                c.close()
+    except RuntimeError as e:
+        p.exit(1,str(e)+'\n')
 
 if __name__=='__main__': main()

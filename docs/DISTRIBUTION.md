@@ -26,3 +26,6 @@ Install the official SDK and Xcode CLI tools on the build Mac. Identify the actu
 - [ ] Publish reviewed version, release notes, checksums and properly licensed release artifacts. Mark pre-release until production acceptance.
 
 No public repository or release has been created by this package.
+
+## Self-contained macOS application candidate
+See [macOS build instructions](../macos/README.md). The full local bundle includes a frozen Python interpreter and application-private NDI runtime. The SDK-independent CI build contains no NDI runtime and cannot establish native compatibility. The package is ad-hoc signed only; clean-target, Python/third-party notices, SDK/application EULA, Developer ID signing and notarisation remain release gates. No public release authorisation.

@@ -1,4 +1,6 @@
-# FrameGuard Live v0.12.0 — development pre-release
+# FrameGuard Live v0.13.0-dev — macOS app candidate
+
+![FrameGuard Live](assets/branding/frameguard-live-horizontal-white.png)
 
 ## AI-generated software
 
@@ -153,3 +155,6 @@ Incoming OSC settings persist separately from the show. Save while disarmed and 
 
 Verification: see [test results](docs/testing/TEST-RESULTS.md). Development pre-release, not production-approved.
 
+
+## Native macOS app packaging (development branch)
+See [macOS app build instructions](macos/README.md). The native Dock application retains the browser dashboard and bundles Python; the full local build stages the installed NDI runtime and notices. No proprietary SDK runtime or package is committed. The source launcher remains available. Clean-target testing and distribution approval are outstanding. The previously verified baseline is v0.12.0, not this candidate.

@@ -39,3 +39,6 @@ Priority classifications were proposed but not separately approved. Recover the 
 - FGL-UI-002: NDI scan shall distinguish matched monitored, matched non-monitoring, unassigned and identity-review sources using exact identity and worker status; monitoring status is not video health.
 
 - FGL-OSC-005: local operator may stop/resume an enabled incoming OSC listener for the current session; confirmation required while armed or global latch active; preserve statistics/history, saved startup settings, camera state and outgoing OSC.
+
+- FGL-PKG-001: provide a double-clickable Apple Silicon macOS 15+ application candidate with bundled Python and locally staged NDI runtime; source launcher remains supported. No target Homebrew/Python/SDK requirement intended; verify on clean target.
+- FGL-PKG-002: preserve show data/disarmed startup, browser dashboard, local/remote access defaults; native quit confirmation and cooperative per-directory instance lock. Quit must not emit restoration/failure OSC.

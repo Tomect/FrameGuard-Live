@@ -8,7 +8,7 @@ LIB="${NDI_LIB_PATH:-$(find "$SDK" /usr/local/lib -name libndi.dylib -print -qui
 NOTICE="${NDI_NOTICE_PATH:-$(find "$SDK" -name Processing.NDI.Lib.Licenses.txt -print -quit 2>/dev/null || true)}"
 EULA="${NDI_EULA_PATH:-}"
 [[ -f "$LIB" && -f "$NOTICE" && -f "$EULA" ]] || { echo 'Set NDI_LIB_PATH, NDI_NOTICE_PATH and NDI_EULA_PATH to the installed SDK runtime, third-party notices and actual SDK licence agreement.' >&2; exit 1; }
-lipo -verify_arch arm64 "$LIB"
+lipo "$LIB" -verify_arch arm64
 # Build against exactly the runtime that will be staged.
 NDI_LIB_PATH="$LIB" ./ndi_probe/build.sh
 VERSION="$(tr -d '\r\n' < VERSION)"
@@ -20,6 +20,10 @@ trap 'rm -rf "$STAGE"' EXIT
 PKG="$STAGE/FrameGuard-Live-v${VERSION}-macos-arm64"
 mkdir -p "$PKG/ndi_probe/lib" "$PKG/licenses" "$PKG/docs"
 cp -R watchdog "$PKG/"
+mkdir -p "$PKG/assets/branding"
+for asset in frameguard-live-horizontal-white.png frameguard-live-icon-16.png frameguard-live-icon-32.png frameguard-live-icon-64.png frameguard-live-icon-256.png; do
+  cp "assets/branding/$asset" "$PKG/assets/branding/"
+done
 find "$PKG/watchdog" -type d -name __pycache__ -prune -exec rm -rf {} +
 cp 'Launch FrameGuard Live.command' 'Launch Remote Dashboard.command' README.md "$PKG/"
 cp ndi_probe/ndi_probe "$PKG/ndi_probe/"

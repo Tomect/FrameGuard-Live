@@ -51,7 +51,7 @@ jobs:
           test ! -e ndi_probe/ndi_probe
       - name: Check Python and dashboard syntax
         run: |
-          python -m compileall -q watchdog tests scripts
+          python -m compileall -q watchdog tests scripts macos
           python scripts/check_web.py
       - name: Check shell syntax
         shell: bash
@@ -60,6 +60,7 @@ jobs:
           bash -n 'Launch Remote Dashboard.command'
           bash -n ndi_probe/build.sh
           bash -n scripts/package-macos-runtime.sh
+          bash -n scripts/build-macos-app.sh
       - name: Run SDK-independent regression suite (no skipped tests)
         run: python scripts/run_tests.py
       - name: Install browser smoke-test dependencies
@@ -72,3 +73,7 @@ jobs:
         env:
           PYTHONPATH: .
         run: python tests/browser_smoke.py
+      - name: Build and self-test SDK-independent macOS app
+        if: matrix.os == 'macos-15' && matrix.python == '3.13'
+        run: |
+          FRAMEGUARD_BUILD_PYTHON="$(command -v python)" ./scripts/build-macos-app.sh --ip-only

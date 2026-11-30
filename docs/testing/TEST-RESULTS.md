@@ -19,3 +19,7 @@ Maintainer confirmed a second consecutive successful regression run and reported
 Restored workflow and strict regression runner on maintenance branch, removed generated helper/bytecode, restored ignore rules and corrected local archive naming. CI defined but no hosted result yet verified. v0.12.0 local results above remain historical evidence; no new application behaviour is intended. No physical acceptance or production approval implied.
 
 First hosted CI run 46460895851 (head bd61355): all four Ubuntu/macOS Python 3.10/3.13 jobs succeeded, including strict regression, syntax, hygiene and Linux Chromium smoke. Browser steps intentionally not run in the other three jobs. Maintainer flagged Node.js 20 action-runtime warnings; checkout, setup-python and setup-node pins updated to v6 revisions whose action.yml declares node24. Node.js 22 for project JS checks unchanged. Post-upgrade hosted CI results pending.
+
+macOS app development: local SDK build not run here; new lifecycle/lock regressions and hosted IP-only frozen smoke added; execution pending. Earlier maintenance matrix after Node 24 action upgrade passed four jobs and PR #3 merged. No physical package evidence yet.
+
+Maintainer reported working remote access from native Mac app. Scope/details of the local package build and full acceptance not supplied. Dashboard branding and favicon added; HTTP allowlist regression, browser smoke assertion and frozen asset self-test authored; execution pending.

@@ -1,5 +1,10 @@
 # Change log
 
+## v0.13.0-dev — macOS app candidate
+- Serve real multi-resolution ICO favicons with correct MIME type, versioned browser URLs and static HEAD support; retain PNG and Apple touch icons. Safari visual retest pending.
+- Use approved horizontal branding on local and remote dashboards, compact in armed view; add browser and Apple touch icons, bundled static assets and allowlisted HTTP routes. No changes to show-control behaviour.
+- Add native Cocoa lifecycle wrapper, PyInstaller arm64 build, local NDI staging, signature verification and frozen smoke test; shared directory lock and SDK-independent CI packaging. Full SDK/clean-target testing pending.
+
 ## Unreleased — repository maintenance
 - Upgrade SHA-pinned checkout, setup-python and setup-node actions to v6 (Node.js 24 action runtime); retain Node.js 22 for project syntax/tests. First hosted CI matrix passed before this upgrade.
 - Restore SDK-independent GitHub Actions on Linux/macOS, Python 3.10/3.13; pinned action commits, read-only token, no-skip regression gate, syntax checks and Chromium smoke.

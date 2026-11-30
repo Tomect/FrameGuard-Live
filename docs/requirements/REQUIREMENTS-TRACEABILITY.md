@@ -23,3 +23,5 @@ All paths under watchdog unless otherwise specified. Confirm exact implementatio
 
 ## v0.12.0 verification update
 Maintainer reported two consecutive clean regression runs (first explicitly 77/77), including observability and NDI discovery tests, and both dashboard syntax checks. This supersedes pending automated unittest execution notes for the tested development baseline. Browser smoke and individual physical acceptance evidence remain outstanding. See ../testing/TEST-RESULTS.md.
+
+| FGL-PKG-001–002 | macos/desktop.py, scripts/build-macos-app.sh, watchdog/desktop_session.py, instance.py, ndi.py, server.py | test_desktop_session.py, frozen IP-only CI smoke; full SDK and clean-target acceptance pending |
