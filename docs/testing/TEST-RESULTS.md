@@ -25,3 +25,5 @@ macOS app development: local SDK build not run here; new lifecycle/lock regressi
 Maintainer reported working remote access from native Mac app. Scope/details of the local package build and full acceptance not supplied. Dashboard branding and favicon added; HTTP allowlist regression, browser smoke assertion and frozen asset self-test authored; execution pending.
 
 Aikido reported four low-severity potential SSRF sinks in macos/desktop.py. Inspection: self-test only, loopback URL constructed by DesktopSession, no user URL input or returned response to a remote requester. Replaced generic URL opener with direct loopback HTTPConnection, fixed paths and response validation. Added proxy and redirect regressions; no local execution or scanner rescan yet. Physical acceptance unchanged.
+
+Aikido reported eight assertion-based checks in macos/desktop.py. Six were already removed by the loopback self-test hardening; replaced remaining sound/NDI checks and the build interpreter guard with explicit exceptions. Added missing-asset negative tests and Python -O desktop regression CI step. Execution and Aikido rescan pending; not locally verified.

@@ -1,7 +1,9 @@
 import tempfile, unittest, threading, os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from unittest.mock import patch
-from watchdog.self_test import verify_dashboard
+from watchdog.self_test import verify_dashboard, verify_runtime
+from pathlib import Path
+from watchdog import alerts, ndi
 from watchdog.desktop_session import DesktopSession
 from watchdog.controller import Controller
 from watchdog.instance import InstanceLock
@@ -53,3 +55,18 @@ class DesktopSessionTests(unittest.TestCase):
         for port in (0,65536,'80',True,None):
             with self.subTest(port=port), self.assertRaises(ValueError):
                 verify_dashboard(port)
+
+    def test_runtime_rejects_missing_sound(self):
+        with tempfile.TemporaryDirectory() as d:
+            with patch.object(alerts, 'SOUND', Path(d)/'missing.wav'):
+                with self.assertRaisesRegex(RuntimeError, 'alert sound is missing'):
+                    verify_runtime()
+
+    def test_runtime_rejects_missing_ndi(self):
+        with patch.object(ndi, 'available', return_value=False):
+            with self.assertRaisesRegex(RuntimeError, 'NDI receiver is unavailable'):
+                verify_runtime(require_ndi=True)
+
+    def test_ip_only_runtime_does_not_require_ndi(self):
+        with patch.object(ndi, 'available', side_effect=AssertionError('Unexpected NDI check')):
+            verify_runtime(require_ndi=False)

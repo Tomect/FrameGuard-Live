@@ -27,3 +27,5 @@ Maintainer reported two consecutive clean regression runs (first explicitly 77/7
 | FGL-PKG-001–002 | macos/desktop.py, scripts/build-macos-app.sh, watchdog/desktop_session.py, instance.py, ndi.py, server.py | test_desktop_session.py, frozen IP-only CI smoke; full SDK and clean-target acceptance pending |
 
 FGL-PKG-001 verification hardening: watchdog/self_test.py and tests/test_desktop_session.py (fixed local destination, proxy independence, redirect rejection, invalid port); regression and frozen CI execution pending.
+
+FGL-PKG-001: verify_runtime and the build interpreter guard must fail explicitly even with Python optimisation; missing sound/NDI regressions and Python -O CI step added. Results pending.

@@ -63,6 +63,8 @@ jobs:
           bash -n scripts/build-macos-app.sh
       - name: Run SDK-independent regression suite (no skipped tests)
         run: python scripts/run_tests.py
+      - name: Verify desktop checks with Python optimisation enabled
+        run: python -O -m unittest discover -s tests -p test_desktop_session.py -v
       - name: Install browser smoke-test dependencies
         if: matrix.os == 'ubuntu-24.04' && matrix.python == '3.13'
         run: |

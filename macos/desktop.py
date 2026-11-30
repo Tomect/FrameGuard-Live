@@ -1,14 +1,12 @@
 """Native Dock application; operational dashboard stays in the user's browser."""
 import argparse
 import os
-import subprocess
 import sys
 import tempfile
 import AppKit as A
 from Foundation import NSObject, NSURL
-from watchdog import ndi
 from watchdog.desktop_session import DesktopSession
-from watchdog.self_test import verify_dashboard
+from watchdog.self_test import verify_dashboard, verify_runtime
 from watchdog.server import default_data_dir, migrate_legacy
 
 # Finder does not inherit the interactive shell PATH. Use system network tools.
@@ -106,11 +104,7 @@ def self_test(require_ndi=False):
         session=DesktopSession(d,port=0)
         try:
             verify_dashboard(session.server.server_port)
-            from watchdog.alerts import SOUND
-            assert SOUND.is_file()
-            if require_ndi:
-                assert ndi.available()
-                subprocess.run([str(ndi.HELPER),'self-test'],check=True,timeout=15,capture_output=True)
+            verify_runtime(require_ndi)
         finally: session.close()
 
 def main():

@@ -34,3 +34,16 @@ def verify_dashboard(port):
     for path in ('/branding/logo.png', '/favicon.png', '/branding/favicon-v2.png', '/apple-touch-icon.png'):
         get(path, 'image/png', b'\x89PNG\r\n\x1a\n')
     get('/branding/favicon-v2.ico', 'image/x-icon', b'\x00\x00\x01\x00\x03\x00')
+
+
+def verify_runtime(require_ndi=False):
+    """Fail explicitly even when Python is invoked with -O."""
+    from .alerts import SOUND
+    if not SOUND.is_file():
+        raise RuntimeError('Self-test: bundled alert sound is missing')
+    if require_ndi:
+        from . import ndi
+        import subprocess
+        if not ndi.available():
+            raise RuntimeError('Self-test: bundled NDI receiver is unavailable')
+        subprocess.run([str(ndi.HELPER), 'self-test'], check=True, timeout=15, capture_output=True)
