@@ -1,5 +1,9 @@
 # Change log
 
+## Unreleased — repository maintenance
+- Reinstate ignore rules and remove tracked Python bytecode and locally compiled NDI helper. Source and original audio asset retained; no history rewrite.
+- Derive local macOS archive names from VERSION instead of the old hard-coded 0.10.0 label. Packaging still requires local SDK/licence review.
+
 ## v0.12.0 — development pre-release (2026-11-30)
 - Persistent incoming OSC settings, restart to apply; explicit unique camera aliases, command copying, bounded message history, receive/accept/reject counts and optional acknowledgements.
 - Session-only incoming OSC stop/resume, armed confirmation, retained counters and history; camera monitoring and outgoing OSC unaffected.
