@@ -8,7 +8,11 @@ IP_ONLY=0
 if [[ "${1:-}" == --ip-only ]]; then IP_ONLY=1; shift; fi
 [[ $# == 0 ]] || { echo 'Usage: build-macos-app.sh [--ip-only]' >&2; exit 2; }
 PY="${FRAMEGUARD_BUILD_PYTHON:-python3}"
-"$PY" -c 'import platform,sys; assert platform.machine()=="arm64" and sys.version_info[:2]==(3,13), "Use native Python 3.13 for building"'
+"$PY" - <<'PY'
+import platform, sys
+if platform.machine() != "arm64" or sys.version_info[:2] != (3, 13):
+    raise SystemExit("Use native Python 3.13 for building")
+PY
 VERSION="$(tr -d '\r\n' < VERSION)"
 [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.-]+)?$ ]] || { echo 'Invalid VERSION' >&2; exit 1; }
 SHORT="${VERSION%%-*}"

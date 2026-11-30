@@ -1,15 +1,12 @@
 """Native Dock application; operational dashboard stays in the user's browser."""
 import argparse
-import json
 import os
-import subprocess
 import sys
 import tempfile
-import urllib.request
 import AppKit as A
 from Foundation import NSObject, NSURL
-from watchdog import ndi
 from watchdog.desktop_session import DesktopSession
+from watchdog.self_test import verify_dashboard, verify_runtime
 from watchdog.server import default_data_dir, migrate_legacy
 
 # Finder does not inherit the interactive shell PATH. Use system network tools.
@@ -106,23 +103,8 @@ def self_test(require_ndi=False):
     with tempfile.TemporaryDirectory() as d:
         session=DesktopSession(d,port=0)
         try:
-            with urllib.request.urlopen(session.url+'/',timeout=5) as response:
-                assert b'FrameGuard Live' in response.read()
-            with urllib.request.urlopen(session.url+'/api/status',timeout=5) as response:
-                status=json.load(response)
-                assert status['states']==[] and not status['global']['latched']
-            for route in ('/branding/logo.png','/favicon.png','/apple-touch-icon.png'):
-                with urllib.request.urlopen(session.url+route,timeout=5) as response:
-                    assert response.headers.get_content_type()=='image/png'
-                    assert response.read(8)==b'\x89PNG\r\n\x1a\n'
-            with urllib.request.urlopen(session.url+'/branding/favicon-v2.ico',timeout=5) as response:
-                assert response.headers.get_content_type()=='image/x-icon'
-                assert response.read(6)==b'\x00\x00\x01\x00\x03\x00'
-            from watchdog.alerts import SOUND
-            assert SOUND.is_file()
-            if require_ndi:
-                assert ndi.available()
-                subprocess.run([str(ndi.HELPER),'self-test'],check=True,timeout=15,capture_output=True)
+            verify_dashboard(session.server.server_port)
+            verify_runtime(require_ndi)
         finally: session.close()
 
 def main():
