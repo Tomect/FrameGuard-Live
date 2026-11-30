@@ -87,7 +87,7 @@ def make_server(controller,port=8080,bind='127.0.0.1',remote=None):
                 try: data=(BRANDING/BRAND_ROUTES[self.path]).read_bytes()
                 except OSError: return self.respond(404,{'error':'Branding asset unavailable'})
                 return self.respond(200,data,'image/png','public, max-age=3600')
-            if remote is None and not self.local_authorized(): return self.respond(403,{'error':'Local dashboard session required'})
+            if self.path.startswith('/api/') and remote is None and not self.local_authorized(): return self.respond(403,{'error':'Local dashboard session required'})
             if self.path=='/api/status': return self.respond(200,self.remote_status() if remote else controller.snapshot())
             m=re.fullmatch(r'/api/thumbnail/([a-f0-9-]{36})/([a-f0-9]{32})',self.path)
             if m:
