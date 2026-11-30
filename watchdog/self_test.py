@@ -46,4 +46,4 @@ def verify_runtime(require_ndi=False):
         import subprocess
         if not ndi.available():
             raise RuntimeError('Self-test: bundled NDI receiver is unavailable')
-        subprocess.run([str(ndi.HELPER), 'self-test'], check=True, timeout=15, capture_output=True)
+        subprocess.run([str(ndi.HELPER), 'self-test'], check=True, timeout=15, capture_output=True, env=ndi.helper_environment())

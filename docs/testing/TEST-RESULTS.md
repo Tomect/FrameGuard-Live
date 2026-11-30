@@ -29,3 +29,5 @@ Aikido reported four low-severity potential SSRF sinks in macos/desktop.py. Insp
 Aikido reported eight assertion-based checks in macos/desktop.py. Six were already removed by the loopback self-test hardening; replaced remaining sound/NDI checks and the build interpreter guard with explicit exceptions. Added missing-asset negative tests and Python -O desktop regression CI step. Execution and Aikido rescan pending; not locally verified.
 
 Aikido medium finding: source-mode helper can load a replaced dylib from a writable search directory. Removed general library fallback/rpath, added protected-path checks, dependency pinning and native signing, plus SDK-independent mocked negative tests. Full native SDK build and Aikido rescan pending; no physical execution claimed.
+
+Added NDI child-process environment filtering for DYLD_* and LD loader overrides, including frozen self-test; unit regression added, execution pending.

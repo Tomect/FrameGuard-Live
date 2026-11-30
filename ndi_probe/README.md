@@ -22,3 +22,5 @@ Test with QLab receiving the same camera, stop/start the phone's NDI transmissio
 
 ## SDK path security
 Source builds use the installed official SDK only, with administrator-owned, non-group/world-writable canonical files and ancestor directories. The helper pins the exact validated arm64 library path rather than an rpath; /usr/local/lib is no longer searched as a fallback. Explicit SDK/library overrides must meet the same checks. Do not relax file permissions or run the application/build as root to bypass validation. Install the SDK using its official installer. The source checkout, build environment and local account remain trusted; these checks do not authenticate the vendor or protect against an administrator or compromised same-user checkout, and POSIX mode checks do not evaluate arbitrary macOS ACLs. Packaged applications continue to use their private runtime. Native SDK validation on the build Mac is pending.
+
+The application removes inherited dynamic-loader override variables from its NDI child-process environment. Direct shell invocations of the standalone probe still require a trusted environment.

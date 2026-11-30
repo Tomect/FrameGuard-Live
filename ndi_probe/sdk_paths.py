@@ -1,5 +1,4 @@
 """Validate native SDK paths and pin the source helper's Mach-O dependency."""
-import os
 from pathlib import Path
 import re
 import stat
