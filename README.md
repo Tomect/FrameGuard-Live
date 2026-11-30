@@ -29,7 +29,7 @@ cd ~/Downloads/frameguard-live-v0.12.0
 /opt/homebrew/bin/python3.13 -m watchdog.server
 ```
 
-Open http://127.0.0.1:8080/ if the browser does not open automatically. Keep Terminal running. Ctrl+C stops the server and its native helpers. Closing the browser does not stop monitoring. Use `--port 8081` if necessary; use `--data-dir ./test-data` for a separate test configuration. The launcher is not signed/notarised. No SDK binaries are distributed in the source ZIP. See [distribution gates](docs/DISTRIBUTION.md) and the macOS runtime staging script.
+The launcher opens an authenticated local dashboard automatically. If needed, launch with `--no-browser` and open the private session link printed in Terminal on the host Mac; do not share the link. A bare localhost URL no longer authorises access. Keep Terminal running. Ctrl+C stops the server and its native helpers. Closing the browser does not stop monitoring. Use `--port 8081` if necessary; use `--data-dir ./test-data` for a separate test configuration. The launcher is not signed/notarised. No SDK binaries are distributed in the source ZIP. See [distribution gates](docs/DISTRIBUTION.md) and the macOS runtime staging script.
 
 ## New in v0.10.0: network statistics and loss investigation
 

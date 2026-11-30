@@ -1,6 +1,7 @@
 # Change log
 
 ## v0.13.0-dev — macOS app candidate
+- Require per-launch bearer authentication on all local API reads/writes and thumbnails; auto-authorise via native/source launcher without an additional password prompt. Enforce loopback-only full-control binding; remote role model unchanged.
 - Replace remaining packaged self-test and build-interpreter assertions with explicit exceptions; check missing runtime assets and desktop regressions under Python -O.
 - Harden frozen dashboard self-test: direct loopback HTTP connection, fixed resource paths, no proxy/redirect handling and explicit response validation (Aikido SSRF finding).
 - Serve real multi-resolution ICO favicons with correct MIME type, versioned browser URLs and static HEAD support; retain PNG and Apple touch icons. Safari visual retest pending.

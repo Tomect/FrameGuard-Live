@@ -5,7 +5,7 @@ from .controller import Controller
 from .incoming import OSCService
 from .instance import InstanceLock
 from .remote import RemoteAccess
-from .server import make_server
+from .server import make_server, local_dashboard_url
 
 class DesktopSession:
     def __init__(self,directory,port=8080,controller_factory=Controller):
@@ -25,6 +25,8 @@ class DesktopSession:
             if self.controller: self.controller.close()
             self.lock.close()
             raise
+    def browser_url(self):
+        return local_dashboard_url(self.server)
     def start_remote(self,ip,password=None,previews=False):
         if self.remote: raise ValueError('Stop the existing remote dashboard first')
         address=ipaddress.IPv4Address(ip)

@@ -56,7 +56,7 @@ class NativeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d, patch.object(ndi,'scan',return_value=[{'name':'S','address':'192.168.1.1:5963','ip':'192.168.1.1'}]):
             c=Controller(d);server=make_server(c,0); t=threading.Thread(target=server.serve_forever,daemon=True);t.start();base=f'http://127.0.0.1:{server.server_port}'
             try:
-                req=urllib.request.Request(base+'/api/ndi/scan',b'{}',{'Origin':base,'Content-Type':'application/json'});self.assertEqual(json.load(urllib.request.urlopen(req))['sources'][0]['name'],'S')
+                req=urllib.request.Request(base+'/api/ndi/scan',b'{}',{'Origin':base,'Content-Type':'application/json','Authorization':'Bearer '+server.local_token});self.assertEqual(json.load(urllib.request.urlopen(req))['sources'][0]['name'],'S')
             finally:server.shutdown();server.server_close();c.close()
     def test_discovery_assignment_status(self):
         sources=[{'name':'S1','address':'192.168.1.7:5963','ip':'192.168.1.7'},

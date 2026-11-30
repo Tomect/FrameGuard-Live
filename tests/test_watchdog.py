@@ -51,7 +51,7 @@ class Integration(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             sent=[]; c=Controller(d,probe=lambda ip:True,sender=lambda *a:sent.append(a)); server=make_server(c,0); thread=threading.Thread(target=server.serve_forever,daemon=True); thread.start(); base=f'http://127.0.0.1:{server.server_port}'
             def post(path,body,origin=base):
-                req=urllib.request.Request(base+path,json.dumps(body).encode(),{'Content-Type':'application/json','Origin':origin}); return urllib.request.urlopen(req).status
+                req=urllib.request.Request(base+path,json.dumps(body).encode(),{'Content-Type':'application/json','Origin':origin,'Authorization':'Bearer '+server.local_token}); return urllib.request.urlopen(req).status
             try:
                 self.assertEqual(urllib.request.urlopen(base+'/').status,200)
                 with self.assertRaises(urllib.error.HTTPError) as e: post('/api/config',{},'http://evil.invalid')
