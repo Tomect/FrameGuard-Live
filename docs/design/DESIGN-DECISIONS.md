@@ -22,3 +22,5 @@ Armed camera-first view is presentation-only, separate from manual fullscreen sh
 Incoming listener stop/resume is session-only, not a change to saved settings. Socket is closed and receiver stopped; resuming uses the current session bind/allowlist and retains counts/history. Local GUI only, explicit confirmation while armed or global latch active; no camera state change.
 
 macOS app candidate: PyInstaller onedir with Cocoa Dock lifecycle, existing browser operational UI, same data path and separate opt-in remote server. Local SDK staged in Contents/Frameworks with receiver in Contents/Helpers, exact dependency validation and ad-hoc signing. IP-only CI never embeds proprietary runtime; no public distribution. Native quit confirmation, advisory lock shared by updated source and app, no automatic output change on shutdown.
+
+Frozen dashboard self-test uses a direct HTTPConnection to literal IPv4 loopback and the actual local server port, fixed paths, no proxies or redirects, and bounded validated responses. No change to normal host/remote operation. Addresses Aikido low-severity SSRF findings in the former urllib self-test calls.

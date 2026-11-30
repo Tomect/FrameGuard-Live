@@ -23,3 +23,5 @@ First hosted CI run 46460895851 (head bd61355): all four Ubuntu/macOS Python 3.1
 macOS app development: local SDK build not run here; new lifecycle/lock regressions and hosted IP-only frozen smoke added; execution pending. Earlier maintenance matrix after Node 24 action upgrade passed four jobs and PR #3 merged. No physical package evidence yet.
 
 Maintainer reported working remote access from native Mac app. Scope/details of the local package build and full acceptance not supplied. Dashboard branding and favicon added; HTTP allowlist regression, browser smoke assertion and frozen asset self-test authored; execution pending.
+
+Aikido reported four low-severity potential SSRF sinks in macos/desktop.py. Inspection: self-test only, loopback URL constructed by DesktopSession, no user URL input or returned response to a remote requester. Replaced generic URL opener with direct loopback HTTPConnection, fixed paths and response validation. Added proxy and redirect regressions; no local execution or scanner rescan yet. Physical acceptance unchanged.
