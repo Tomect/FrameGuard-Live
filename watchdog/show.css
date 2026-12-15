@@ -162,3 +162,19 @@ summary,article,.panel,details{scroll-margin-top:calc(var(--bar-height) + 14px)}
  .remote #login{max-width:100%}
  .remote #login input{flex:1 1 150px}
 }
+.guarded .setup{display:none!important}
+.guarded #showBar{border-color:#b67d34}
+#markTime{min-width:100px;font-variant-numeric:tabular-nums}
+#preflight h2{margin:0}
+#preflightSummary,#preflight p{overflow-wrap:anywhere;font-size:14px}
+#preflight p:last-child{margin-bottom:0}
+#findings>div{display:grid;grid-template-columns:minmax(120px,22%) 1fr auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}
+#findings button{font-size:13px}
+.eventTools{margin:12px 0}
+.eventTools label{margin:0}
+#eventQuery{flex:1 1 230px;max-width:440px}
+@media(max-width:600px){
+ #findings>div{grid-template-columns:1fr auto}
+ #findings span{grid-row:2;grid-column:1/-1}
+ #markTime{min-width:90px}
+}

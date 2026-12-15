@@ -187,8 +187,12 @@ class DashboardAccess(unittest.TestCase):
 
     def test_episode_acknowledgement_is_scoped_and_stale_safe(self):
         c = self.controller
-        c.commit({'cameras': [c.show['cameras'][0], {'name':'Close', 'ip':'127.0.0.2'}],
-                  'audio':{'mode':'repeat'}})
+        # This test injects alerts directly. Replace both cameras' workers so a
+        # real healthy observation cannot clear them between HTTP requests.
+        with patch.object(c, '_worker', lambda camera, state, stop: stop.wait()):
+            c.commit({'cameras': [dict(c.show['cameras'][0], ip='127.0.0.3'),
+                                  {'name':'Close', 'ip':'127.0.0.2'}],
+                      'audio':{'mode':'repeat'}})
         c.command('arm_all')
         c.alert_command('mute')
         other = c.show['cameras'][1]['id']
@@ -252,3 +256,30 @@ class DashboardAccess(unittest.TestCase):
                 self.assertNotIn(self.local.local_token.encode(), data)
                 self.assertNotIn(b'/fail\x00', data)
             self.assertEqual(self.request(server, '/show.py')[0], 404)
+
+    def test_marker_is_local_and_observational(self):
+        c = self.controller
+        c.command('arm_all')
+        token = self.access.login('testing-only-password')
+        self.assertEqual(self.request(self.remote, '/api/marker', {}, token)[0], 403)
+        self.assertEqual(self.request(self.local, '/api/marker', {})[0], 200)
+        event = c.snapshot()['events'][0]
+        self.assertIn('Show marker · 1 armed', event['message'])
+        self.assertEqual(event['show'], c.show['name'])
+        self.assertTrue(c.states[self.cid].armed)
+        self.assertEqual(self.sent, [])
+        public = self.request(self.remote, '/api/status', token=token)[2]
+        self.assertNotIn(b'Show marker', public)
+        self.assertNotIn(b'preflight', public)
+
+    def test_preflight_is_advisory(self):
+        c = self.controller
+        c.commit({'cameras':[{'name':'Tight', 'mode':'external', 'ip':'127.0.0.1'}],
+                  'global_fallback':{'enabled':True,'count':2,'failure':'/global'}})
+        findings = c.snapshot()['preflight']
+        self.assertTrue(any('No failure OSC' in item['detail'] for item in findings))
+        self.assertTrue(any('Auto restore' in item['detail'] for item in findings))
+        self.assertTrue({'External arming','Global fallback','Audio'} <= {f['title'] for f in findings})
+        self.assertFalse(c.snapshot()['states'][0]['armed'])
+        self.assertFalse(c.global_latched)
+        self.assertEqual(self.sent, [])

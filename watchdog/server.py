@@ -250,6 +250,8 @@ def make_server(controller,port=8080,bind='127.0.0.1',remote=None):
                     raise ValueError('JSON object required')
                 if remote:
                     return self.remote_post(data)
+                if self.path == '/api/marker':
+                    return self.respond(200, {'stamp':controller.mark_incident()})
                 if self.path=='/api/remote/control':
                     controller.remote_control(data['action'], data.get('confirmed') is True)
                     return self.respond(200, {'ok':True})

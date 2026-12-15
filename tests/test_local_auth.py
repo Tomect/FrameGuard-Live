@@ -35,7 +35,7 @@ class LocalAuthenticationTests(unittest.TestCase):
                 for path in ('/api/status','/api/thumbnail/'+'a'*36+'/'+'b'*32):
                     self.assertEqual(call(path)[0],403)
                     self.assertEqual(call(path,token='wrong')[0],403)
-                for path in ('/api/config','/api/action','/api/alerts','/api/library','/api/sound','/api/diagnostics','/api/network/test','/api/ndi/scan','/api/incoming-osc','/api/incoming-osc/control','/api/remote/control'):
+                for path in ('/api/config','/api/action','/api/alerts','/api/library','/api/sound','/api/diagnostics','/api/network/test','/api/ndi/scan','/api/incoming-osc','/api/incoming-osc/control','/api/remote/control','/api/marker'):
                     self.assertEqual(call(path,{},None)[0],403)
                 self.assertEqual(call('/api/status',token=s.local_token)[0],200)
                 self.assertEqual(call('/api/config',{'show':{'name':'Authenticated show'}},s.local_token)[0],200)

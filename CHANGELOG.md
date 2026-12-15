@@ -1,6 +1,7 @@
 # Change log
 
 ## v0.14.0-dev — show operations and dashboard access
+- Add advisory Preflight checks, a local tab lock, incident markers and search/filter/export for the latest 100 local events.
 - Add an armed overview with controls above expanded diagnostics, sticky issue and camera navigation, keyboard focus, local health and global fallback shortcuts, and per-camera alert acknowledgement on both operator dashboards.
 - Guard acknowledgements against changed incidents. Surface stale observations independently of camera health and discard pre-command status responses. No automatic retry after an ambiguous control timeout.
 - Integrate and extend the per-launch local dashboard session and native SDK checks from earlier work in #7 and #6. Reopen the dashboard from the Dock or press Return in an interactive source Terminal. Bare local bookmarks no longer grant access.

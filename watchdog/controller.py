@@ -4,6 +4,7 @@ from . import config, osc, monitor, ndi, network
 from .state import CameraState
 from .alerts import Alerts
 from .health import Health
+from .readiness import preflight
 
 NETWORK_CHECK_INTERVAL = 5.0
 NETWORK_LABELS = {
@@ -31,7 +32,11 @@ class Controller:
             self.log('','Application started — automatic actions disarmed')
 
     def log(self,camera,message):
-        self.db.execute('INSERT INTO events(stamp,show,camera,message) VALUES (?,?,?,?)',(datetime.datetime.now().astimezone().isoformat(timespec='seconds'),self.show['name'],camera,message)); self.db.commit()
+        stamp = datetime.datetime.now().astimezone().isoformat(timespec='seconds')
+        self.db.execute('INSERT INTO events(stamp,show,camera,message) VALUES (?,?,?,?)',
+                        (stamp, self.show['name'], camera, message))
+        self.db.commit()
+        return stamp
 
     def _start(self,c,s=None):
         s=s or CameraState(running=c['enabled']); self.states[c['id']]=s
@@ -352,6 +357,27 @@ class Controller:
                 camera, _ = self._camera(cid)
                 self.log(camera['name'], 'Audio alert acknowledged')
 
+    def mark_incident(self):
+        """Bookmark the current state in the local log without requesting output."""
+        with self.lock:
+            now = time.monotonic()
+            by_colour = {'red': [], 'purple': [], 'grey': []}
+            for camera in self.show['cameras']:
+                if not camera['enabled']:
+                    continue
+                state = self.states[camera['id']]
+                colour, _ = state.colour(now, camera)
+                if colour in by_colour:
+                    by_colour[colour].append(camera['name'])
+            parts = ['Show marker', f'{sum(s.armed for s in self.states.values())} armed']
+            for colour, label in [('red','Failed'), ('purple','Restore pending'), ('grey','Stopped/error')]:
+                if by_colour[colour]:
+                    parts.append(label + ': ' + ', '.join(by_colour[colour]))
+            fallback = ('active' if self.global_active else 'reset required' if self.global_latched
+                        else 'ready' if self.show['global_fallback']['enabled'] else 'disabled')
+            parts.append('Global ' + fallback)
+            return self.log('', ' · '.join(parts))
+
     def alert_command(self,action):
         with self.lock:
             self.alerts.command(action)
@@ -390,9 +416,20 @@ class Controller:
                         observation = 'Monitoring error'
                 result.append({'observation_warning':observation, 'worker_fault':worker['fault'],
                                'thumbnail':t['token'] if t else None,'failure_reason':s.failure_reason if s.health=='failed' else '', 'flash':s.flash(now),'flash_phase':s.flash(now) and int(now-s.failed_at)%2==0,'id':c['id'],'armed':s.armed,'running':s.running,'health':s.health,'colour':colour,'status':label,'failures':len(s.failures),'inhibited':s.inhibited,'output':s.output,'error':s.error,'diagnostics':s.diagnostics,'network_check':s.network_check,'network_stats':s.network_stats,'elapsed':round(now-s.failed_at) if s.health=='failed' and s.failed_at is not None else round(now-s.recovered_at) if s.recovered_at is not None else None})
-            events=[dict(zip(('stamp','camera','message'),r)) for r in self.db.execute('SELECT stamp,camera,message FROM events ORDER BY id DESC LIMIT 100')]
+            events=[dict(zip(('stamp','show','camera','message'),r)) for r in self.db.execute('SELECT stamp,show,camera,message FROM events ORDER BY id DESC LIMIT 100')]
             armed,failed,required,met=self._global_counts()
-            return {'show':self.show,'states':result,'events':events,'ndi_available':ndi.available(),'alerts':self.alerts.snapshot(),'global':{'active':self.global_active,'latched':self.global_latched,'armed':armed,'failed':failed,'required':required,'met':met,'result':self.global_result},'remote':self.remote_info | (self.remote_access.status() if self.remote_access else {}),'system_health':health,'incoming_osc':self.incoming_service.snapshot() if self.incoming_service else None}
+            incoming = self.incoming_service.snapshot() if self.incoming_service else None
+            alerts = self.alerts.snapshot()
+            return {
+                'show':self.show, 'states':result, 'events':events, 'ndi_available':ndi.available(),
+                'alerts':alerts, 'system_health':health, 'incoming_osc':incoming,
+                'global':{'active':self.global_active, 'latched':self.global_latched,
+                          'armed':armed, 'failed':failed, 'required':required, 'met':met,
+                          'result':self.global_result},
+                'remote':self.remote_info | (self.remote_access.status() if self.remote_access else {}),
+                'preflight':preflight(self.show, result, health, incoming, alerts,
+                                      self.global_active, self.global_latched),
+            }
 
     def close(self):
         with self.lock:

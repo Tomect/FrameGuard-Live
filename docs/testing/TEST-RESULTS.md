@@ -37,3 +37,9 @@ Local Chromium launch was denied by the macOS process sandbox. Hosted Chromium, 
 ## v0.14.0-dev overview pass · 15 December 2026
 
 107 regression tests passed on Python 3.13.18, including the new scoped alert and stale worker cases. Shared and inline JavaScript, compileall, shell checks, optimised desktop tests and the two-cycle rehearsal passed. In a local in-app browser with simulated signals, all eight cameras' primary controls fit a 1280×720 viewport with two simultaneous failures. Verified Next issue, Details, one of two alerts acknowledged independently, remote login, local lock and read-only transition. Phone layouts were inspected at 390 and 375 CSS pixels. These are synthetic observations. Hardware, user-configured zoom and other browsers require independent verification.
+
+## v0.14.0-dev preflight and incident pass · 15 December 2026
+
+The first hosted Linux run of the scoped-acknowledgement test exposed an unstable fixture. A healthy worker could clear directly injected alerts before the test checked them. The test now uses idle simulated workers for this case. The browser rehearsal still drives failures and recoveries through the real controller using synthetic observations.
+
+All 109 tests passed locally on arm64 macOS with Python 3.10 and 3.13.18. Compileall, three JavaScript syntax checks, five shell syntax checks, eight optimised desktop tests and a two-cycle rehearsal passed. In the in-app browser, verified four preflight findings, disabled show controls while locked, continued alert access, marker creation with two failures and one pending restoration, search, filter and confirmed unlock. Eight manual action rows stayed inside 1280×720. See the pull request for hosted results and longer rehearsal evidence.

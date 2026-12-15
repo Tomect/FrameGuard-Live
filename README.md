@@ -10,6 +10,8 @@
 
 Start with the [operator quick guide](docs/SHOW-GUIDE.md). **Auto layout** switches to Overview when armed or in Show mode. Controls stay above diagnostics. Use **Next issue** or **Jump to…** to find a camera without changing the grid order. **Ack** clears just one displayed alert, while **Acknowledge all** covers the displayed group. The sticky bar keeps audio controls and active global fallback in reach. Remote viewers get navigation and diagnostics without write access.
 
+Before arming, open **Preflight** on the monitoring Mac to review configuration and monitoring warnings. During a show, **Lock controls** protects this tab from accidental changes. It leaves automatic actions and other control sources running. **Mark time** bookmarks an incident without sending OSC. Find it later under **Event log → Markers only**.
+
 ## Dashboard access in v0.14.0-dev
 
 - **On the monitoring Mac**, open the dashboard from the Dock application or the source launcher. Each launch grants the browser tab access automatically. A bare localhost bookmark cannot open private show data or issue commands. If you see **Local session unavailable**, choose **Open Dashboard** in the Dock app or press Return in the interactive source Terminal. Reloading an authorised tab normally works.

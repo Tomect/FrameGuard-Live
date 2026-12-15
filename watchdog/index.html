@@ -43,18 +43,28 @@
 </style>
 <link rel="stylesheet" href="/show.css">
 <script nonce="__FRAMEGUARD_NONCE__" src="/show.js"></script>
-</head><body><main><header><div><h1 class="brand-heading"><img class="brand-logo" src="/branding/logo.png" alt="FrameGuard Live"><small>v0.14.0-dev</small></h1><div id="showName" class="muted brand-context">Loading…</div></div><div class="bar"><select id="theme" class="setup" aria-label="Appearance"><option value="system">System</option><option value="dark">Dark</option><option value="light">Light</option></select><button id="showMode">Show mode</button></div></header>
+</head><body><main><header><div><h1 class="brand-heading"><img class="brand-logo" src="/branding/logo.png" alt="FrameGuard Live"><small>v0.14.0-dev</small></h1><div id="showName" class="muted brand-context">Loading…</div></div><div class="bar"><select id="theme" class="setup" aria-label="Appearance"><option value="system">System</option><option value="dark">Dark</option><option value="light">Light</option></select><button id="preflightButton" aria-controls="preflight" aria-expanded="false" disabled>Preflight</button>
+<button id="guardOn" title="Protect this tab against accidental changes" disabled>Lock controls</button>
+<button id="showMode">Show mode</button></div></header>
 <nav id="showBar" class="showBar" aria-label="Show controls">
   <span id="engine">Connecting</span>
   <span id="issueCounts" aria-live="polite"></span>
   <button id="nextIssue" disabled>Next issue</button>
   <select id="jumpCamera" aria-label="Jump to camera or panel"><option>Jump to…</option></select>
   <button id="quickGlobal" hidden>Global fallback</button><button id="quickHealth" hidden>System</button>
+  <button id="markTime" disabled title="Add a timestamp and current state to this Mac’s event log">Mark time</button>
+  <button id="guardOff" class="attention" hidden>Unlock this tab</button>
   <div class="audioPair" id="audioPair" hidden>
     <button id="audioMute" disabled>Mute</button>
     <button id="audioAck" disabled>Acknowledge all</button>
   </div>
 </nav>
+<section class="panel" id="preflight" hidden aria-labelledby="preflightHeading">
+ <div class="bar"><h2 id="preflightHeading">Preflight</h2><span id="reviewCount"></span>
+ <span class="spacer"></span><button id="closePreflight">Close checks</button></div>
+ <p class="muted" id="preflightSummary"></p><div id="findings"></div>
+ <p class="muted">Advisory checks only. Verify the correct show, camera identities, audio routing and QLab output independently.</p>
+</section>
 <div id="offline" class="notice error hidden" role="alert">Monitoring engine unavailable. Displayed status is stale. Check Terminal.</div><div id="notice" class="notice hidden" role="alert"></div><section id="operationPanel" class="panel">
  <div class="bar">
    <strong id="armSummary">—</strong>
@@ -81,7 +91,11 @@
   <strong>Remote dashboard</strong><span id="remoteInfo" class="muted"></span>
   <span class="spacer"></span><button id="remoteLock" disabled>Lock remote control</button>
 </section><section aria-label="Camera monitor"><div id="cameras" class="grid"></div></section>
-<section id="diagnosticDeck" aria-label="Camera diagnostics" hidden></section><section class="panel"><details id="healthDetails" open><summary><strong>System health</strong> <span id="healthSummary" class="muted"></span></summary><div id="healthData"></div></details></section><section class="panel"><details id="incomingDetails"><summary><strong>Incoming OSC</strong> <span id="oscSummary" class="muted"></span></summary><div class="bar"><button id="oscToggle" class="danger" disabled>Stop listening</button><button id="oscSettings" class="setup">OSC settings</button><button id="oscCopy" class="setup">Copy command reference</button></div><div id="oscData"></div></details></section><section id="logSection" class="panel"><details id="eventDetails" open><summary><strong>Event log</strong></summary><div class="bar"><span class="spacer"></span><button id="exportLog" class="setup">Export visible log</button></div><div id="events" class="log"></div></details></section><p class="muted">Development build · NDI frame or IP monitoring · OSC delivery unverified · Remote access optional; see remote access status. Keep Terminal running.</p></main>
+<section id="diagnosticDeck" aria-label="Camera diagnostics" hidden></section><section class="panel"><details id="healthDetails" open><summary><strong>System health</strong> <span id="healthSummary" class="muted"></span></summary><div id="healthData"></div></details></section><section class="panel"><details id="incomingDetails"><summary><strong>Incoming OSC</strong> <span id="oscSummary" class="muted"></span></summary><div class="bar"><button id="oscToggle" class="danger" disabled>Stop listening</button><button id="oscSettings" class="setup">OSC settings</button><button id="oscCopy" class="setup">Copy command reference</button></div><div id="oscData"></div></details></section><section id="logSection" class="panel"><details id="eventDetails" open><summary><strong>Event log</strong> <span class="muted">Latest 100 events on this Mac</span></summary>
+<div class="bar eventTools">
+<input id="eventQuery" type="search" aria-label="Search recent events" placeholder="Search show, camera, message">
+<label><input type="checkbox" id="markersOnly">Markers only</label>
+<span class="muted" id="eventCount"></span><span class="spacer"></span><button id="exportLog" class="setup">Export visible log</button></div><div id="events" class="log"></div></details></section><p class="muted">Development build · NDI frame or IP monitoring · OSC delivery unverified · Remote access optional; see remote access status. Keep Terminal running.</p></main>
 <dialog id="editor"><form id="form"><h2 id="editTitle">Camera configuration</h2><div class="fields"><div><label for="name">Human-readable name</label><input id="name" required maxlength="100"></div><div><label for="osc_alias">OSC alias (optional, unique)</label><input id="osc_alias" maxlength="32" placeholder="stage-left"></div><div><label for="ip">IPv4 address</label><input id="ip" placeholder="192.168.1.101"></div><div><label for="mode">Arming mode</label><select id="mode"><option value="continuous">Continuous (Arm continuous)</option><option value="external">Individual (manual in this build)</option></select></div><div><label for="ndi_name">NDI source name</label><input id="ndi_name" placeholder="Exact discovered name"></div><div><label for="method">Monitoring method</label><select id="method"><option value="ndi">NDI video frames</option><option value="ip">IP reachability</option></select></div><div><label for="ndi_address">NDI network endpoint</label><input id="ndi_address" placeholder="192.168.1.162:5963"></div><div><label for="timeout">Failure timeout (s)</label><input id="timeout" type="number" min="0.5" max="3600" step="0.1" required></div><div><label for="recovery">Recovery stability (s)</label><input id="recovery" type="number" min="0" max="3600" step="0.1" required></div><div><label for="amber">Amber duration (s)</label><input id="amber" type="number" min="0" step="1" required></div><div><label for="window">Anti-flapping window (s)</label><input id="window" type="number" min="1" step="1" required></div><div><label for="threshold">Failure count to inhibit restore</label><input id="threshold" type="number" min="1" step="1" required></div><div><label><input id="enabled" type="checkbox">Enable health monitoring</label><label><input id="auto_restore" type="checkbox">Automatic restoration</label><label><input id="audible" type="checkbox">Audible alerts for this camera</label><label><input id="thumbnail_enabled" type="checkbox">Enable NDI thumbnail capture</label></div><div><label for="thumbnail_interval">Thumbnail interval (s)</label><input id="thumbnail_interval" type="number" min="1" max="60" step="0.1" required></div><div><label><input id="black_enabled" type="checkbox">Detect black video</label><label for="black_timeout">Black-frame timeout (s)</label><input id="black_timeout" type="number" min="0.5" max="3600" step="0.1" required><label for="black_limit">Mean brightness threshold (%)</label><input id="black_limit" type="number" min="0" max="100" step="0.1" required></div><div><label><input id="freeze_enabled" type="checkbox">Detect frozen video</label><label for="freeze_timeout">Frozen-frame timeout (s)</label><input id="freeze_timeout" type="number" min="0.5" max="3600" step="0.1" required><label for="freeze_limit">Allowed image change (%)</label><input id="freeze_limit" type="number" min="0" max="100" step="0.1" required></div><div><label><input type="checkbox" id="net_enabled">Periodic network diagnostics</label><label for="net_interval">Ping interval (seconds)</label><input id="net_interval" type="number" min="2" max="60" step="0.1" required><label for="net_latency">Mean RTT warning (ms)</label><input id="net_latency" type="number" min="1" max="2000" step="0.1" required></div><div><label for="net_jitter">RTT variation warning (ms)</label><input id="net_jitter" type="number" min="1" max="2000" step="0.1" required><label for="net_loss">ICMP loss warning (%)</label><input id="net_loss" type="number" min="1" max="100" step="0.1" required></div><div style="grid-column:1/-1" class="muted">NDI only. Both checks are optional; dark or deliberately static shots can trigger fallback. Changing these settings restarts and disarms this camera.</div><div><label for="osc_host">OSC destination IPv4</label><input id="osc_host" required></div><div><label for="osc_port">OSC port</label><input id="osc_port" type="number" min="1" max="65535" required></div><div><label for="failure">Failure OSC address</label><input id="failure" placeholder="/cue/9011/start"></div><div><label for="restore">Restore OSC address</label><input id="restore" placeholder="/cue/9012/start"></div><div><label for="failure_args">Failure arguments (JSON array)</label><input id="failure_args" placeholder="[]"></div><div><label for="restore_args">Restore arguments (JSON array)</label><input id="restore_args" placeholder="[]"></div></div><p class="muted">A blank command sends nothing. Editing an existing camera resets its operational state and disarms it.</p><div id="formError" class="notice error hidden"></div><div class="bar"><button type="submit" class="primary">Save camera</button><button type="button" id="cancel">Cancel</button></div></form></dialog>
 <dialog id="globalDialog"><form id="globalForm"><h2>Global fallback settings</h2><label><input type="checkbox" id="gEnabled">Enable global fallback</label><div class="fields"><div><label for="gMode">Threshold method</label><select id="gMode"><option value="count">Number of armed cameras</option><option value="percentage">Percentage of armed cameras</option></select></div><div><label for="gCount">Camera count</label><input id="gCount" type="number" min="1" max="100000" required></div><div><label for="gPercent">Percentage (%)</label><input id="gPercent" type="number" min="1" max="100" required></div><div><label for="gHost">OSC destination IPv4</label><input id="gHost" required></div><div><label for="gPort">OSC port</label><input id="gPort" type="number" min="1" max="65535" required></div><div><label for="gFailure">Global failure OSC address</label><input id="gFailure" placeholder="/cue/9901/start"></div><div><label for="gFailureArgs">Failure arguments (JSON array)</label><input id="gFailureArgs"></div><div><label for="gRestore">Optional global restore OSC address</label><input id="gRestore" placeholder="/cue/9902/start"></div><div><label for="gRestoreArgs">Restore arguments (JSON array)</label><input id="gRestoreArgs"></div></div><p class="muted">Threshold uses armed, running cameras with confirmed faults. Global failure is latched; restore then reset manually. Suppressed individual actions are not replayed. A blank restore command requires you to acknowledge restoration performed externally.</p><div id="globalError" class="notice error hidden"></div><div class="bar"><button type="submit" class="primary">Save settings</button><button type="button" id="globalCancel">Cancel</button></div></form></dialog><dialog id="discovery"><h2>NDI source discovery</h2><p id="scanMessage" class="muted"></p><div id="sources"></div><div class="bar" style="margin-top:14px"><button id="rescan">Rescan</button><button id="closeScan">Close</button></div></dialog>
 <dialog id="audioDialog"><form id="audioForm"><h2>Audible alert settings</h2><label for="audioMode">Alert mode</label><select id="audioMode"><option value="off">Off</option><option value="once">One-off per failure</option><option value="repeat">Repeat until acknowledged or recovered</option></select><label for="audioInterval">Repeat interval (seconds)</label><input id="audioInterval" type="number" min="2" max="120" step="1" required><label for="audioSound">Sound</label><select id="audioSound"><option value="default">FrameGuard tone</option><option>Glass</option><option>Ping</option><option>Basso</option><option>Sosumi</option><option value="spoken">Spoken camera names</option><option value="custom">Imported WAV</option></select><label for="audioVolume">Volume (%)</label><input type="number" id="audioVolume" min="0" max="100" value="100" required><label for="audioFile">Import PCM WAV (up to 1 MiB / 15 seconds)</label><input type="file" id="audioFile" accept=".wav,audio/wav"><p class="muted">Spoken alerts use system speech volume. Save before testing.</p><p class="muted">Sounds play from the Mac running the monitoring engine, even with the browser closed. Select the correct macOS audio output before enabling in a theatre. Only confirmed failures of armed cameras trigger an alert.</p><div class="bar"><button class="primary" type="submit">Save settings</button><button type="button" id="audioCancel">Cancel</button></div></form></dialog><dialog id="oscDialog"><form id="oscForm"><h2>Incoming OSC settings</h2><p>App-wide settings take effect after restarting FrameGuard normally. Disarm and reset global fallback before saving. UDP is unauthenticated; use only loopback or a trusted isolated show network.</p><div class="fields"><label><input id="oscEnabled" type="checkbox">Enable listener on launch</label><div><label for="oscBind">Bind IPv4</label><input id="oscBind" required></div><div><label for="oscPort">UDP port</label><input id="oscPort" type="number" min="1" max="65535" required></div><div><label for="oscAllow">Allowed source IPv4s (comma separated)</label><input id="oscAllow"></div><div><label for="oscReply">Optional reply UDP port (0 disables)</label><input id="oscReply" type="number" min="0" max="65535" required></div></div><div class="bar"><button type="submit">Save for next launch</button><button type="button" id="oscCancel">Cancel</button></div><p id="oscError" role="alert"></p></form></dialog><script nonce="__FRAMEGUARD_NONCE__">
@@ -104,7 +118,9 @@ function notify(msg){$('notice').textContent=msg;$('notice').classList.toggle('h
   $('oscSettings').disabled=!snap.incoming_osc;
   document.querySelectorAll('[data-action="arm"]').forEach(b=>b.disabled=!snap.states.find(s=>s.id===b.dataset.id)?.running);
   globalRender();
- }}
+ }
+ syncGuard();
+}
 // The launch fragment is never sent to the HTTP server. Store only for this
 // browser tab and origin; do not use port-independent localhost cookies.
 let localToken='';
@@ -158,7 +174,12 @@ const io = new DashboardIO(localFetch, status=>{
   'Monitoring engine unavailable. Displayed status is stale. Check FrameGuard Live.';
  offline(true);
 });
-function api(path,body){return io.post(path,body)}
+function api(path,body){
+ if(guarded && path!=='/api/marker' && !(path==='/api/alerts' && ['ack','mute','unmute'].includes(body.action))){
+  throw Error('Unlock this tab before making changes.');
+ }
+ return io.post(path,body)
+}
 function refresh(){
  return io.poll(()=>busy, next=>{
   const key=JSON.stringify(next);
@@ -230,6 +251,100 @@ const desk = new ShowDesk({
  local:true, details:statDetails, expansion:detailState,
  acknowledge:episodes=>audioAction('ack',episodes)
 });
+let guarded=false;
+try{guarded=sessionStorage.getItem('frameguard-guard')==='on'}catch{}
+function syncGuard(){
+ document.body.classList.toggle('guarded',guarded);
+ $('guardOn').hidden=guarded;
+ $('guardOn').disabled=!online;
+ $('guardOff').hidden=!guarded;
+ $('markTime').disabled=!online||marking;
+ $('preflightButton').disabled=!snap;
+ if(guarded){
+  document.querySelectorAll('[data-action],[data-global],#oscToggle,#remoteLock').forEach(button=>button.disabled=true);
+ }
+}
+function setGuard(next){
+ if(busy)return;
+ if(!next&&!confirm('Unlock camera, monitoring and configuration controls in this tab?'))return;
+ guarded=next;
+ try{sessionStorage.setItem('frameguard-guard',next?'on':'off')}catch{}
+ offline(!online);
+ render();
+}
+$('guardOn').onclick=()=>setGuard(true);
+$('guardOff').onclick=()=>setGuard(false);
+
+function renderPreflight(){
+ const findings=snap.preflight;
+ $('preflightButton').textContent=findings.length?'Preflight · '+findings.length:'Preflight';
+ if($('preflight').hidden)return;
+ $('reviewCount').textContent=findings.length?findings.length+' to review':'No automated checks flagged';
+ const enabled=snap.show.cameras.filter(c=>c.enabled);
+ const external=enabled.filter(c=>c.mode==='external').length;
+ $('preflightSummary').textContent=[
+  snap.show.name, enabled.length+' enabled', (enabled.length-external)+' continuous',
+  external+' external',snap.incoming_osc?.listening?'OSC listening':'OSC not listening',
+  snap.remote?.url?'Remote HTTP enabled':'Remote off'
+ ].join(' · ');
+ const list=$('findings');
+ const key=JSON.stringify(findings);
+ if(list.lastKey===key)return;
+ list.lastKey=key;
+ list.replaceChildren(...findings.map(item=>{
+  const row=document.createElement('div');
+  const title=document.createElement('strong'),detail=document.createElement('span');
+  title.textContent=item.title;
+  detail.textContent=item.detail;
+  row.append(title,detail);
+  if(item.camera){
+   const button=document.createElement('button');
+   button.textContent='View camera';
+   button.onclick=()=>desk.focusCard(item.camera);
+   row.append(button);
+  }
+  return row;
+ }));
+}
+function togglePreflight(open){
+ $('preflight').hidden=!open;
+ $('preflightButton').setAttribute('aria-expanded',String(open));
+ if(open){renderPreflight();desk.focusPanel('preflight')}
+ else $('preflightButton').focus();
+}
+$('preflightButton').onclick=()=>togglePreflight($('preflight').hidden);
+$('closePreflight').onclick=()=>togglePreflight(false);
+
+let marking=false,markTimer;
+$('markTime').onclick=async()=>{
+ if(!online||marking)return;
+ marking=true;
+ $('markTime').disabled=true;
+ try{
+  const {stamp}=await api('/api/marker',{});
+  $('markTime').textContent='✓ '+stamp.slice(11,19);
+  clearTimeout(markTimer);
+  markTimer=setTimeout(()=>{$('markTime').textContent='Mark time'},3000);
+ }catch(e){notify(e.message)}
+ finally{marking=false;$('markTime').disabled=!online;refresh()}
+};
+function visibleEvents(){
+ const query=$('eventQuery').value.trim().toLowerCase();
+ return (snap?.events||[]).filter(e=>
+  (!$('markersOnly').checked||(!e.camera&&e.message.startsWith('Show marker · ')))&&
+  [e.stamp,e.show,e.camera||'System',e.message].join(' ').toLowerCase().includes(query));
+}
+function renderEvents(){
+ const events=visibleEvents();
+ const key=JSON.stringify(events);
+ if($('events').lastKey===key)return;
+ $('events').lastKey=key;
+ $('eventCount').textContent=events.length+' shown';
+ $('events').innerHTML=events.map(e=>`<div><span class="muted">${esc(e.stamp)} · ${esc(e.show)}</span> · ${esc(e.camera||'System')} · ${esc(e.message)}</div>`).join('')||'<div>No matching events</div>';
+}
+$('eventQuery').oninput=renderEvents;
+$('markersOnly').onchange=renderEvents;
+
 function render(){
  if(!snap)return;
  updateArmedView();
@@ -262,7 +377,9 @@ function render(){
      `<div class="preview">${c.thumbnail?`<img alt="Recent thumbnail of ${esc(c.name)}" data-preview="/api/thumbnail/${c.id}/${c.thumbnail}">`:'Preview unavailable / waiting for frame'}</div>`:'',
    setup:c=>`<button data-action="edit" data-id="${c.id}">Edit</button><button data-osc-copy="${c.id}">Copy OSC</button><button data-action="duplicate" data-id="${c.id}">Duplicate</button><button data-action="test_failure" data-id="${c.id}">Test fail</button><button data-action="test_restore" data-id="${c.id}">Test restore</button><button data-action="up" data-id="${c.id}" aria-label="Move camera up">↑</button><button data-action="down" data-id="${c.id}" aria-label="Move camera down">↓</button><button data-action="delete" data-id="${c.id}">Delete</button>`
  });
- $('events').innerHTML=events.map(e=>`<div><span class="muted">${esc(e.stamp)}</span> · ${esc(e.camera||'System')} · ${esc(e.message)}</div>`).join('');
+ renderPreflight();
+ renderEvents();
+ syncGuard();
  loadPreviews();
  if(!online)offline(true);
 }
@@ -271,9 +388,9 @@ function updateMethod(){const isNdi=$('method').value==='ndi';$('ip').required=!
 $('method').onchange=updateMethod;
 $('flashFailures').checked=localStorage.getItem('flashFailures')!=='false';$('flashFailures').onchange=()=>{localStorage.setItem('flashFailures',String($('flashFailures').checked));render()};$('showThumbs').checked=localStorage.getItem('showThumbs')!=='false';$('showThumbs').onchange=()=>{localStorage.setItem('showThumbs',String($('showThumbs').checked));render()};
 async function save(show){if(!online)throw Error('Reconnect before saving');let confirmed=false;if(snap.states.some(s=>s.armed)){confirmed=confirm('Change configuration while armed? Changed cameras will be disarmed.');if(!confirmed)return false}await api('/api/config',{show,confirmed});return true}
-async function action(action,id){if(!online||busy)return;const c=snap.show.cameras.find(c=>c.id===id),s=snap.states.find(s=>s.id===id);if(action==='edit')return edit(c);if(action==='duplicate')return edit(c,true);let confirmed=false;busy=true;try{if(['delete','up','down'].includes(action)){let show=structuredClone(snap.show),i=show.cameras.findIndex(c=>c.id===id);if(action==='delete'){if(!confirm(`Delete ${c.name}?`))return;show.cameras.splice(i,1)}else{let j=i+(action==='up'?-1:1);if(j<0||j>=show.cameras.length)return;[show.cameras[i],show.cameras[j]]=[show.cameras[j],show.cameras[i]]}await save(show)}else{if(action==='failure'&&s.health!=='failed'||action==='restore'&&(s.health!=='healthy'||s.error)||action.startsWith('test_')||action==='stop_all'||action==='global_restore'||action==='global_reset'){confirmed=confirm(action==='global_restore'?'Restore global fallback (or acknowledge external restoration)? Verify QLab and individual cameras.':action==='global_reset'?'Reset global latch and rearm?':action.startsWith('test_')?'Transmit real OSC command to QLab without changing watchdog state?':action==='stop_all'?'Stop all monitoring and disarm actions?':`Confirm ${action} for ${c?.name||'all cameras'}?`);if(!confirmed)return}try{await api('/api/action',{action,id,confirmed})}catch(e){if(!confirmed&&e.message.startsWith('Confirm')&&confirm(e.message+'?'))await api('/api/action',{action,id,confirmed:true});else throw e}}notify('')}catch(e){notify(e.message)}finally{busy=false;refresh()}}
+async function action(action,id){if(!online||busy||guarded)return;const c=snap.show.cameras.find(c=>c.id===id),s=snap.states.find(s=>s.id===id);if(action==='edit')return edit(c);if(action==='duplicate')return edit(c,true);let confirmed=false;busy=true;try{if(['delete','up','down'].includes(action)){let show=structuredClone(snap.show),i=show.cameras.findIndex(c=>c.id===id);if(action==='delete'){if(!confirm(`Delete ${c.name}?`))return;show.cameras.splice(i,1)}else{let j=i+(action==='up'?-1:1);if(j<0||j>=show.cameras.length)return;[show.cameras[i],show.cameras[j]]=[show.cameras[j],show.cameras[i]]}await save(show)}else{if(action==='failure'&&s.health!=='failed'||action==='restore'&&(s.health!=='healthy'||s.error)||action.startsWith('test_')||action==='stop_all'||action==='global_restore'||action==='global_reset'){confirmed=confirm(action==='global_restore'?'Restore global fallback (or acknowledge external restoration)? Verify QLab and individual cameras.':action==='global_reset'?'Reset global latch and rearm?':action.startsWith('test_')?'Transmit real OSC command to QLab without changing watchdog state?':action==='stop_all'?'Stop all monitoring and disarm actions?':`Confirm ${action} for ${c?.name||'all cameras'}?`);if(!confirmed)return}try{await api('/api/action',{action,id,confirmed})}catch(e){if(!confirmed&&e.message.startsWith('Confirm')&&confirm(e.message+'?'))await api('/api/action',{action,id,confirmed:true});else throw e}}notify('')}catch(e){notify(e.message)}finally{busy=false;refresh()}}
 document.addEventListener('click',e=>{let b=e.target.closest('button[data-action]');if(b)action(b.dataset.action,b.dataset.id)});document.querySelectorAll('[data-global]').forEach(b=>b.onclick=()=>action(b.dataset.global));$('add').onclick=()=>edit();$('cancel').onclick=()=>$('editor').close();$('form').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;try{let c={};if(editing)c.id=editing;for(const k of textFields)c[k]=$(k).value;for(const k of numFields)c[k]=Number($(k).value);for(const k of ['enabled','auto_restore','audible','thumbnail_enabled','black_enabled','freeze_enabled','net_enabled'])c[k]=$(k).checked;for(const k of ['failure_args','restore_args'])c[k]=JSON.parse($(k).value||'[]');const show=structuredClone(snap.show);if(editing){let i=show.cameras.findIndex(x=>x.id===editing);if(i<0)throw Error('Camera no longer exists');show.cameras[i]=c}else show.cameras.push(c);if(await save(show))$('editor').close()}catch(e){$('formError').textContent=e.message;$('formError').classList.remove('hidden')}finally{busy=false;refresh()}};
-$('rename').onclick=async()=>{const n=prompt('Show name',snap.show.name);if(!n)return;try{await save({...snap.show,name:n});refresh()}catch(e){notify(e.message)}};function download(name,data){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}$('export').onclick=()=>download('frameguard-show.json',snap.show);$('exportLog').onclick=()=>download('frameguard-events.json',snap.events);$('import').onclick=()=>$('file').click();$('file').onchange=async()=>{try{const f=$('file').files[0];if(f&&confirm('Replace the current show configuration with this file?'))await save(JSON.parse(await f.text()));refresh()}catch(e){notify(e.message)}finally{$('file').value=''}};
+$('rename').onclick=async()=>{const n=prompt('Show name',snap.show.name);if(!n)return;try{await save({...snap.show,name:n});refresh()}catch(e){notify(e.message)}};function download(name,data){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}$('export').onclick=()=>download('frameguard-show.json',snap.show);$('exportLog').onclick=()=>download('frameguard-events.json',visibleEvents());$('import').onclick=()=>$('file').click();$('file').onchange=async()=>{try{const f=$('file').files[0];if(f&&confirm('Replace the current show configuration with this file?'))await save(JSON.parse(await f.text()));refresh()}catch(e){notify(e.message)}finally{$('file').value=''}};
 let discovered=[];
 async function runScan(){if(!online||busy||armedView)return;busy=true;$('rescan').disabled=true;$('sources').textContent='';$('scanMessage').textContent='Searching for NDI sources (about 5 seconds)…';try{
  const result=await api('/api/ndi/scan',{});discovered=result.sources;snap.show=result.show;

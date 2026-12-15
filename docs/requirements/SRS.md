@@ -54,3 +54,5 @@ These are new proposals for review. They do not revise the historical baseline.
 
 - Proposed extension to REC-14 and REC-19. Keep operators' primary camera actions accessible above diagnostic detail, with persistent issue navigation, explicit layout selection, keyboard movement and a stale-data warning. Preserve automatic diagnostic expansion.
 - Proposed extension to REC-15 and REC-20. Local and signed-in remote operators may acknowledge one displayed audio event or a displayed group without changing camera state or clearing newer incidents. Viewers retain navigation only.
+
+- Proposed local workflow extension to REC-13 and REC-14. Provide advisory preflight, an optional per-tab accidental-click lock, timestamped incident markers and local search of recent events. Keep monitoring, external control, authorised automatic actions and the global latch independent.
