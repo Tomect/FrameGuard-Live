@@ -62,7 +62,8 @@ class ShowDesk {
   focusCard(id) {
     const entry = this.entries.get(id);
     if (entry) {
-      this.lastId = id;
+      // Checking a healthy neighbour must not restart the issue cycle.
+      if (this.issues.includes(id)) this.lastIssueId = id;
       this.focus(entry.card);
     }
   }
@@ -81,7 +82,7 @@ class ShowDesk {
 
   nextIssue() {
     if (this.issues.length) {
-      const index = this.issues.indexOf(this.lastId);
+      const index = this.issues.indexOf(this.lastIssueId);
       this.focusCard(this.issues[(index + 1) % this.issues.length]);
     }
   }
@@ -107,6 +108,7 @@ class ShowDesk {
   updateBar(items, g, health) {
     const ordered = items.slice().sort((a,b) => ShowDesk.priority(a)-ShowDesk.priority(b));
     this.issues = ordered.filter(s => ShowDesk.priority(s)<4).map(s => s.id);
+    if (!this.issues.includes(this.lastIssueId)) this.lastIssueId = null;
     const count = this.issues.length;
     const failed = items.filter(s => s.colour === 'red').length;
     const waiting = items.filter(s=>s.colour==='blue').length;

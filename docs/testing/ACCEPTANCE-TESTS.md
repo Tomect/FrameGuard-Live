@@ -38,7 +38,7 @@ Maintainer reported satisfactory local testing and authorised merge on 30 Novemb
 ## Live dashboard rehearsal
 
 - With a dedicated test show, verify eight cameras on the intended screen at the intended display zoom. Check Auto, Grid, List and Overview before and after external arming. Confirm the card controls stay reachable with concurrent failures and network degradation.
-- Jump to a failed camera, navigate with Left/Right and Home/End, open Details and return. Verify no OSC or audio action. Check diagnostic expansion, readable focus and preview expiry with light, dark and reduced-motion preferences.
+- With cameras 2 and 7 failed, use Next issue to reach 2, Right to inspect 3 and Next issue to reach 7. Check Home/End, open Details and return. Verify no OSC or audio action. Check diagnostic expansion, readable focus and preview expiry with light, dark and reduced-motion preferences.
 - Trigger two audible incidents. Acknowledge one on the local dashboard and one from a signed-in remote device. Verify recovery and new failures remain independent. Check late acknowledgements cannot clear replacement alerts.
 - Stop the test listener or disconnect a test viewer. Verify a stale warning and disabled commands. Check lock, logout, fresh login, stale status recovery and expiry on the actual isolated LAN. Confirm incoming OSC monitor stop is rejected while armed or latched.
 

@@ -16,7 +16,7 @@ Development build for rehearsal. FrameGuard observes its own receiver or IP prob
 |---|---|
 | Protect a local screen | **Lock controls** disables camera, monitoring, listener, remote access and configuration changes in this tab. Audio mute, acknowledgements, navigation and Mark time stay available. **Unlock this tab** asks for confirmation. |
 | Mark an incident | **Mark time** records the Mac timestamp, show, armed count, failed and pending cameras, stopped or errored enabled cameras and global state in the local log. A tick and time confirm the write. |
-| Find a fault | **Next issue** cycles through failures, monitor faults or stopped enabled cameras, pending restoration or output errors, then network warnings. Each affected camera counts once. The grid order is unchanged. |
+| Find a fault | **Next issue** cycles through failures, monitor faults or stopped enabled cameras, pending restoration or output errors, then network warnings. Each affected camera counts once. Checking a healthy neighbour preserves your place in the cycle. The grid order is unchanged. |
 | Reach a specific camera | **Jump to…** selects its card. When the card itself has focus, Left/Right move through display order and Home/End reach the first/last card. These keys never send commands. |
 | See diagnostics | **Details** opens that camera below Overview. **Back to camera** returns to its controls. Grid and List keep diagnostics inline. New failure or degradation expands diagnostics. Thumbnails appear below Overview when enabled. |
 | Silence one alert | **Ack** clears that camera's displayed alert. Its failure and output state remain. Further failures can alert again. |

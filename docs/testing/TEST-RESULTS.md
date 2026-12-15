@@ -43,3 +43,9 @@ Local Chromium launch was denied by the macOS process sandbox. Hosted Chromium, 
 The first hosted Linux run of the scoped-acknowledgement test exposed an unstable fixture. A healthy worker could clear directly injected alerts before the test checked them. The test now uses idle simulated workers for this case. The browser rehearsal still drives failures and recoveries through the real controller using synthetic observations.
 
 All 109 tests passed locally on arm64 macOS with Python 3.10 and 3.13.18. Compileall, three JavaScript syntax checks, five shell syntax checks, eight optimised desktop tests and a two-cycle rehearsal passed. In the in-app browser, verified four preflight findings, disabled show controls while locked, continued alert access, marker creation with two failures and one pending restoration, search, filter and confirmed unlock. Eight manual action rows stayed inside 1280×720. See the pull request for hosted results and longer rehearsal evidence.
+
+### Issue navigation correction
+
+Hosted Chromium on 35869c0 reached the first fault again after an operator inspected a healthy neighbour. The shared dashboard now remembers the last affected camera until it clears. The browser test checks the 2 → 3 → 7 keyboard and button sequence. Refer to the PR checks for the post-fix browser result.
+
+After the correction, 109 tests on each of Python 3.10 and 3.13, the optimised desktop checks, compilation, JavaScript and shell syntax and the short rehearsal passed locally. A separate Node check iterated every nonempty subset of affected cameras for one to eight inputs, visiting healthy cameras between each Next issue action. All 3,586 transitions followed the expected order.
