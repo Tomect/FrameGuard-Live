@@ -13,6 +13,10 @@ from .instance import InstanceLock
 
 HTML=Path(__file__).with_name('index.html')
 REMOTE_HTML=Path(__file__).with_name('remote.html')
+DESK_ASSETS = {
+    '/show.js': (HTML.with_name('show.js'), 'text/javascript; charset=utf-8'),
+    '/show.css': (HTML.with_name('show.css'), 'text/css; charset=utf-8'),
+}
 BRANDING=Path(__file__).resolve().parent.parent/'assets'/'branding'
 # Public, immutable-purpose assets only; never map an arbitrary URL to disk.
 BRAND_ROUTES={
@@ -149,16 +153,48 @@ def make_server(controller,port=8080,bind='127.0.0.1',remote=None):
                 cookie=SimpleCookie(self.headers.get('Cookie','')); return cookie['ndw_operator'].value if 'ndw_operator' in cookie else None
             except CookieError: return None
         def remote_status(self):
-            snap=controller.snapshot(); names={c['id']:c for c in snap['show']['cameras']}
-            states=[]
-            for s in snap['states']:
-                c=names[s['id']]; diag=s['diagnostics']
-                states.append({k:s[k] for k in ('id','armed','running','health','colour','status','failures','inhibited','output','failure_reason','flash','flash_phase','elapsed')} | {'name':c['name'],'method':c['method'],'thumbnail':s['thumbnail'] if remote.previews else None,'fps':diag.get('fps'),'width':diag.get('width'),'height':diag.get('height'),'network_check':{k:v for k,v in s['network_check'].items() if k in ('status','label','checked_at')} | {'extra':{k:v for k,v in s['network_check'].get('extra',{}).items() if k in ('discovery','tcp','route','gateway')}},'network_stats':{k:v for k,v in s['network_stats'].items() if k in ('samples','latest_ms','mean_ms','min_ms','max_ms','jitter_ms','loss_pct','degraded','reasons','checked_at','interval','window_seconds','unavailable')},'diagnostics':{k:v for k,v in diag.items() if k in ('fps','width','height','frame_age','integrity')}})
+            snap = controller.snapshot()
+            cameras = {c['id']:c for c in snap['show']['cameras']}
+            states = []
+            for state in snap['states']:
+                camera = cameras[state['id']]
+                diag = state['diagnostics']
+                network = state['network_check']
+                public = {key:state[key] for key in (
+                    'id', 'armed', 'running', 'health', 'colour', 'status', 'failures',
+                    'inhibited', 'output', 'failure_reason', 'flash', 'flash_phase', 'elapsed',
+                    'observation_warning', 'worker_fault')}
+                public.update(
+                    name=camera['name'], method=camera['method'], enabled=camera['enabled'],
+                    thumbnail=state['thumbnail'] if remote.previews else None,
+                    fps=diag.get('fps'), width=diag.get('width'), height=diag.get('height'),
+                    network_check={k:v for k,v in network.items() if k in ('status','label','checked_at')},
+                    network_stats={k:v for k,v in state['network_stats'].items() if k in (
+                        'samples','latest_ms','mean_ms','min_ms','max_ms','jitter_ms','loss_pct',
+                        'degraded','reasons','checked_at','interval','window_seconds','unavailable')},
+                    diagnostics={k:v for k,v in diag.items() if k in (
+                        'fps','width','height','frame_age','integrity')})
+                public['network_check']['extra'] = {k:v for k,v in network.get('extra',{}).items()
+                                                    if k in ('discovery','tcp','route','gateway')}
+                states.append(public)
+            operator = remote.valid(self.token())
             locked = remote.status()['locked']
-            g=snap['global']; return {'name':snap['show']['name'],'states':states,'global':{k:g[k] for k in ('active','latched','armed','failed','required','met')} | {'enabled':snap['show']['global_fallback']['enabled'],'restore_configured':bool(snap['show']['global_fallback']['restore']),'result':remote_result(g['result'])},'alerts':{'muted':snap['alerts']['muted'],'active':len(snap['alerts']['active'])},'operator':remote.valid(self.token()),'control_available':remote.enabled and not locked,'control_locked':remote.enabled and locked,'previews':remote.previews}
+            alerts = {'muted':snap['alerts']['muted'], 'active':len(snap['alerts']['active'])}
+            if operator:
+                alerts['episodes'] = snap['alerts']['episodes']
+            g = snap['global']
+            fallback = snap['show']['global_fallback']
+            return {
+                'name':snap['show']['name'], 'states':states, 'alerts':alerts,
+                'global':{k:g[k] for k in ('active','latched','armed','failed','required','met')} | {
+                    'enabled':fallback['enabled'], 'restore_configured':bool(fallback['restore']),
+                    'result':remote_result(g['result'])},
+                'operator':operator, 'control_available':remote.enabled and not locked,
+                'control_locked':remote.enabled and locked, 'previews':remote.previews}
+
         def do_HEAD(self):
             if not self.host_ok(): return self.respond(403,{'error':'Invalid host'})
-            if self.path in BRAND_ROUTES or self.path in ICO_ROUTES: return self.do_GET()
+            if self.path in BRAND_ROUTES or self.path in ICO_ROUTES or self.path in DESK_ASSETS: return self.do_GET()
             return self.respond(404,{'error':'Not found'})
         def do_GET(self):
             if not self.host_ok(): return self.respond(403,{'error':'Invalid host'})
@@ -166,6 +202,13 @@ def make_server(controller,port=8080,bind='127.0.0.1',remote=None):
                 nonce = secrets.token_urlsafe(24)
                 page = (REMOTE_HTML if remote else HTML).read_bytes().replace(b'__FRAMEGUARD_NONCE__', nonce.encode())
                 return self.respond(200, page, 'text/html; charset=utf-8', nonce=nonce)
+            if self.path in DESK_ASSETS:
+                path, content_type = DESK_ASSETS[self.path]
+                try:
+                    content = path.read_bytes()
+                except OSError:
+                    return self.respond(404, {'error':'Dashboard resource unavailable'})
+                return self.respond(200, content, content_type)
             if self.path in ICO_ROUTES:
                 try: data=favicon_ico()
                 except (OSError,ValueError,struct.error): return self.respond(404,{'error':'Favicon unavailable'})
@@ -225,7 +268,7 @@ def make_server(controller,port=8080,bind='127.0.0.1',remote=None):
                 elif self.path=='/api/alerts':
                     if data.get('action') == 'test' and data.get('confirmed') is not True:
                         raise PermissionError('Confirm audio test')
-                    controller.alert_command(data['action'])
+                    self.handle_alert(data)
                 elif self.path=='/api/action': controller.command(data['action'],data.get('id'),data.get('confirmed') is True)
                 else: return self.respond(404,{'error':'Not found'})
                 self.respond(200,{'ok':True})
@@ -233,6 +276,12 @@ def make_server(controller,port=8080,bind='127.0.0.1',remote=None):
             except (ValueError,TypeError,KeyError,AttributeError,OverflowError,RecursionError) as e:
                 self.respond(400,{'error':'Request rejected. Check camera and fallback status on the monitoring Mac.' if remote else str(e)})
             except Exception as e: self.respond(500,{'error': 'Remote operation failed' if remote else str(e)})
+
+        def handle_alert(self, data):
+            if data['action'] == 'ack' and 'episodes' in data:
+                controller.acknowledge_alerts(data['episodes'])
+            else:
+                controller.alert_command(data['action'])
 
         def remote_post(self, data):
             token = self.token()
@@ -271,7 +320,7 @@ def make_server(controller,port=8080,bind='127.0.0.1',remote=None):
                     raise PermissionError('Confirm remote control action')
                 controller.command(action, cid, True)
             elif self.path == '/api/alerts' and action in ('ack','mute','unmute'):
-                controller.alert_command(action)
+                self.handle_alert(data)
             else:
                 return 'Remote configuration and test commands are not permitted'
             controller.log('', f'Remote operator {self.client_address[0]}: {action}')

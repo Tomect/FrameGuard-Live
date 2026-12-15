@@ -184,3 +184,71 @@ class DashboardAccess(unittest.TestCase):
             clock.return_value += SESSION_SECONDS
             self.assertFalse(self.access.valid(second))
             self.assertEqual(self.access.status()['sessions'], 0)
+
+    def test_episode_acknowledgement_is_scoped_and_stale_safe(self):
+        c = self.controller
+        c.commit({'cameras': [c.show['cameras'][0], {'name':'Close', 'ip':'127.0.0.2'}],
+                  'audio':{'mode':'repeat'}})
+        c.command('arm_all')
+        c.alert_command('mute')
+        other = c.show['cameras'][1]['id']
+        c.alerts.trigger(self.cid)
+        c.alerts.trigger(other)
+        first = c.snapshot()['alerts']['episodes']
+        status = json.loads(self.request(self.remote, '/api/status')[2])
+        self.assertNotIn('episodes', status['alerts'])
+        token = self.access.login('testing-only-password')
+        signed = json.loads(self.request(self.remote, '/api/status', token=token)[2])
+        self.assertEqual(signed['alerts']['episodes'], first)
+        payload = {'action':'ack', 'episodes':{self.cid:first[self.cid]}}
+        self.assertEqual(self.request(self.remote, '/api/alerts', payload)[0], 403)
+        self.assertEqual(self.request(self.remote, '/api/alerts', payload, token)[0], 200)
+        self.assertEqual(c.alerts.snapshot()['active'], [other])
+        c.alerts.trigger(self.cid)
+        # A stale acknowledgement, even for a group, leaves every new alert active.
+        for invalid in (first, {}, None, 'bad', {other:None}):
+            result = self.request(self.local, '/api/alerts', {'action':'ack', 'episodes':invalid})
+            self.assertEqual(result[0], 400)
+            self.assertEqual(set(c.alerts.snapshot()['active']), {self.cid, other})
+        fresh = c.alerts.snapshot()['episodes']
+        self.assertNotEqual(fresh[self.cid], first[self.cid])
+        self.assertEqual(self.request(self.local, '/api/alerts', {'action':'ack','episodes':fresh})[0], 200)
+        self.assertEqual(c.alerts.snapshot()['episodes'], {})
+        self.assertTrue(c.alerts.muted)
+        self.assertTrue(all(state.armed for state in c.states.values()))
+        self.assertFalse(c.global_latched)
+        self.assertEqual(self.sent, [])
+
+    def test_legacy_ack_and_clear_discard_episode_ids(self):
+        alerts = self.controller.alerts
+        alerts.command('mute')
+        for clear in (lambda: alerts.clear(self.cid), lambda: alerts.command('ack'),
+                      lambda: alerts.configure({'mode':'off', 'interval':10})):
+            alerts.configure({'mode':'repeat', 'interval':10})
+            alerts.trigger(self.cid)
+            self.assertIn(self.cid, alerts.snapshot()['episodes'])
+            clear()
+            self.assertEqual(alerts.snapshot()['episodes'], {})
+
+    def test_stale_observation_reports_without_changing_health_or_arming(self):
+        c = self.controller
+        c.command('arm_all')
+        with c.lock:
+            c.states[self.cid].health = 'healthy'
+            c.observation_times[self.cid] -= 15
+            state = c.snapshot()['states'][0]
+            self.assertTrue(state['worker_fault'])
+            self.assertEqual(state['observation_warning'], 'Observations stale')
+            self.assertEqual(state['health'], 'healthy')
+            self.assertTrue(state['armed'])
+        self.assertFalse(self.sent)
+
+    def test_shared_assets_are_fixed_public_routes(self):
+        for server in (self.local, self.remote):
+            for path, mime in [('/show.js','text/javascript'),('/show.css','text/css')]:
+                code, headers, data = self.request(server, path)
+                self.assertEqual(code, 200)
+                self.assertEqual(headers.get_content_type(), mime)
+                self.assertNotIn(self.local.local_token.encode(), data)
+                self.assertNotIn(b'/fail\x00', data)
+            self.assertEqual(self.request(server, '/show.py')[0], 404)

@@ -345,6 +345,13 @@ class Controller:
             self.log('', 'Remote control locked and sessions revoked' if action == 'lock'
                      else 'Remote operator sign-ins allowed')
 
+    def acknowledge_alerts(self, episodes):
+        with self.lock:
+            self.alerts.acknowledge(episodes)
+            for cid in episodes:
+                camera, _ = self._camera(cid)
+                self.log(camera['name'], 'Audio alert acknowledged')
+
     def alert_command(self,action):
         with self.lock:
             self.alerts.command(action)
@@ -367,13 +374,25 @@ class Controller:
     def snapshot(self):
         with self.lock:
             now=time.monotonic(); result=[]
+            health = self.health.snapshot(self, now)
+            workers = {worker['id']:worker for worker in health['workers']}
             for c in self.show['cameras']:
                 s=self.states[c['id']]; s.prune(now,c); colour,label=s.colour(now,c)
                 t=self._fresh_thumbnail(c,s,now)
-                result.append({'thumbnail':t['token'] if t else None,'failure_reason':s.failure_reason if s.health=='failed' else '', 'flash':s.flash(now),'flash_phase':s.flash(now) and int(now-s.failed_at)%2==0,'id':c['id'],'armed':s.armed,'running':s.running,'health':s.health,'colour':colour,'status':label,'failures':len(s.failures),'inhibited':s.inhibited,'output':s.output,'error':s.error,'diagnostics':s.diagnostics,'network_check':s.network_check,'network_stats':s.network_stats,'elapsed':round(now-s.failed_at) if s.health=='failed' and s.failed_at is not None else round(now-s.recovered_at) if s.recovered_at is not None else None})
+                worker = workers[c['id']]
+                observation = ''
+                if worker['expected']:
+                    if not worker['alive']:
+                        observation = 'Monitor stopped unexpectedly'
+                    elif worker['stale']:
+                        observation = 'Observations stale'
+                    elif s.error:
+                        observation = 'Monitoring error'
+                result.append({'observation_warning':observation, 'worker_fault':worker['fault'],
+                               'thumbnail':t['token'] if t else None,'failure_reason':s.failure_reason if s.health=='failed' else '', 'flash':s.flash(now),'flash_phase':s.flash(now) and int(now-s.failed_at)%2==0,'id':c['id'],'armed':s.armed,'running':s.running,'health':s.health,'colour':colour,'status':label,'failures':len(s.failures),'inhibited':s.inhibited,'output':s.output,'error':s.error,'diagnostics':s.diagnostics,'network_check':s.network_check,'network_stats':s.network_stats,'elapsed':round(now-s.failed_at) if s.health=='failed' and s.failed_at is not None else round(now-s.recovered_at) if s.recovered_at is not None else None})
             events=[dict(zip(('stamp','camera','message'),r)) for r in self.db.execute('SELECT stamp,camera,message FROM events ORDER BY id DESC LIMIT 100')]
             armed,failed,required,met=self._global_counts()
-            return {'show':self.show,'states':result,'events':events,'ndi_available':ndi.available(),'alerts':self.alerts.snapshot(),'global':{'active':self.global_active,'latched':self.global_latched,'armed':armed,'failed':failed,'required':required,'met':met,'result':self.global_result},'remote':self.remote_info | (self.remote_access.status() if self.remote_access else {}),'system_health':self.health.snapshot(self,now),'incoming_osc':self.incoming_service.snapshot() if self.incoming_service else None}
+            return {'show':self.show,'states':result,'events':events,'ndi_available':ndi.available(),'alerts':self.alerts.snapshot(),'global':{'active':self.global_active,'latched':self.global_latched,'armed':armed,'failed':failed,'required':required,'met':met,'result':self.global_result},'remote':self.remote_info | (self.remote_access.status() if self.remote_access else {}),'system_health':health,'incoming_osc':self.incoming_service.snapshot() if self.incoming_service else None}
 
     def close(self):
         with self.lock:

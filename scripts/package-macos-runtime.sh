@@ -31,7 +31,7 @@ cp ndi_probe/ndi_probe "$PKG/ndi_probe/"
 cp -L "$LIB" "$PKG/ndi_probe/lib/libndi.dylib"
 cp "$NOTICE" "$PKG/licenses/Processing.NDI.Lib.Licenses.txt"
 cp "$EULA" "$PKG/licenses/$(basename "$EULA")"
-cp docs/DISTRIBUTION.md "$PKG/docs/"
+cp docs/DISTRIBUTION.md docs/SHOW-GUIDE.md "$PKG/docs/"
 cp CHANGELOG.md SECURITY.md VERSION "$PKG/"
 HELPER="$PKG/ndi_probe/ndi_probe"
 # Resolve the helper's actual SDK load command, not an assumed install name.

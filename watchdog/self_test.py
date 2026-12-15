@@ -28,6 +28,8 @@ def verify_dashboard(port, token=''):
 
     if b'FrameGuard Live' not in get('/', 'text/html'):
         raise RuntimeError('Self-test: unexpected dashboard')
+    if b'class ShowDesk' not in get('/show.js', 'text/javascript') or b'.showBar' not in get('/show.css', 'text/css'):
+        raise RuntimeError('Self-test: missing dashboard resources')
     status = json.loads(get('/api/status', 'application/json'))
     if status['states'] != [] or status['global']['latched']:
         raise RuntimeError('Self-test: unexpected initial state')

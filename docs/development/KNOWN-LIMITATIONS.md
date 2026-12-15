@@ -11,3 +11,5 @@ macOS app candidate: actual native SDK bundle and clean-target operation unverif
 - Remote lock affects control only, including authenticated alert actions. Read-only status and shared previews remain public on the selected LAN. The listener uses HTTP. No TLS, per-operator identity or remote Internet deployment is provided.
 - Existing OSC cue lists that stop monitoring while armed or latched require operator review. Confirmation now requires a dashboard.
 - Source SDK path validation uses POSIX ownership and mode checks. It cannot evaluate arbitrary ACLs or establish vendor authenticity. Clean-target, SDK, hardware and endurance acceptance remain outstanding.
+
+Overview prioritises manual controls over inline previews. Image area and full diagnostics follow the grid. Card size depends on text length, font, zoom and screen width. Select Grid or List for inline imagery. Network and stale-worker warnings are advisory. Timed-out command requests may already have taken effect. Verify actual output before repeating them. Only an authorised dashboard receives audio episode identifiers.

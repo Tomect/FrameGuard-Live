@@ -1,6 +1,9 @@
 """Syntax-check the inline dashboard scripts using Node.js."""
 from pathlib import Path
 import re, subprocess, tempfile
+shared = Path(__file__).resolve().parent.parent/'watchdog'/'show.js'
+subprocess.run(['node','--check',str(shared)],check=True)
+print('Shared dashboard JavaScript syntax OK')
 for page in ('index','remote'):
     html=(Path(__file__).resolve().parent.parent/'watchdog'/f'{page}.html').read_text()
     with tempfile.TemporaryDirectory() as d:

@@ -45,6 +45,7 @@ fi
   ${ICON_ARGS[@]+"${ICON_ARGS[@]}"} \
   --paths "$ROOT" --distpath "$STAGE/dist" --workpath "$STAGE/work" --specpath "$STAGE" \
   --add-data "$ROOT/watchdog/index.html:watchdog" --add-data "$ROOT/watchdog/remote.html:watchdog" \
+  --add-data "$ROOT/watchdog/show.js:watchdog" --add-data "$ROOT/watchdog/show.css:watchdog" \
   --add-data "$ROOT/watchdog/alert.wav:watchdog" \
   --add-data "$ROOT/assets/branding/frameguard-live-horizontal-white.png:assets/branding" \
   --add-data "$ROOT/assets/branding/frameguard-live-icon-16.png:assets/branding" \
@@ -56,7 +57,10 @@ APP="$STAGE/dist/FrameGuard Live.app"
 RES="$APP/Contents/Resources"
 mkdir -p "$RES/licenses" "$APP/Contents/Helpers"
 cp README.md CHANGELOG.md VERSION "$RES/"
+mkdir -p "$RES/docs"
 cp docs/DISTRIBUTION.md "$RES/"
+cp docs/SHOW-GUIDE.md "$RES/docs/"
+cp SECURITY.md "$RES/"
 # Keep installed SDK runtime private to the app. Fail closed on unknown dependencies.
 if [[ "$IP_ONLY" == 0 ]]; then
   cp ndi_probe/ndi_probe "$APP/Contents/Helpers/ndi_probe"

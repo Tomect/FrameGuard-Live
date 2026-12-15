@@ -12,7 +12,22 @@
 .brand-context{font-size:13px}
 .armed-view .brand-logo{height:36px;width:190px}
 @media(max-width:600px){.brand-logo{width:190px;height:40px}.brand-heading{gap:5px 8px}}
-</style></head><body><main><div class="bar"><div><h1 class="brand-heading"><img class="brand-logo" src="/branding/logo.png" alt="FrameGuard Live"><small>Remote</small></h1><div class="muted brand-context" id="name">Connecting…</div></div><span class="space"></span><select id="theme" aria-label="Appearance"><option value="system">System</option><option value="dark">Dark</option><option value="light">Light</option></select><button id="full">Full screen</button></div><p class="muted">Trusted show network only · HTTP is unencrypted · OSC delivery unverified · <a href="https://ndi.video/" target="_blank" rel="noopener noreferrer">NDI information</a></p><div id="offline" class="warn" hidden>Engine offline. Status is stale; controls unavailable.</div><div id="message" role="alert" class="warn" hidden></div><section class="panel"><div class="bar"><strong id="role">Read-only</strong><span class="space"></span><form id="login" class="bar" hidden><input type="password" id="password" placeholder="Operator password" aria-label="Operator password" required maxlength="256"><button>Sign in</button></form><button id="logout" hidden>Sign out</button></div><p id="counts"></p><div class="bar" id="globalControls" hidden><button data-action="arm_all">Arm continuous</button><button data-action="disarm_all">Disarm actions</button><button data-action="start_all">Start monitoring</button><button data-action="stop_all">Stop monitoring</button><button id="mute">Mute</button><button id="ack">Acknowledge alerts</button></div></section><section class="panel"><h2>Global fallback</h2><p id="global"></p><p id="globalWarn" class="warn" hidden>Global fallback active — individual automatic OSC suppressed.</p><div class="bar" id="fallbackControls" hidden><button data-action="global_restore" id="restore">Global restore</button><button data-action="global_reset" id="reset">Reset / rearm</button></div></section><div class="bar"><label><input type="checkbox" id="thumbs" checked>Show previews</label><label><input type="checkbox" id="flash" checked>Flash new failures</label><span class="space"></span><select id="sort" aria-label="Sorting"><option value="fixed">Fixed order</option><option value="priority">Failures first</option></select><select id="layout" aria-label="Layout"><option value="grid">Grid</option><option value="list">List</option></select></div><section id="cameras" class="grid" style="margin-top:12px"></section></main><script nonce="__FRAMEGUARD_NONCE__">
+</style>
+<link rel="stylesheet" href="/show.css">
+<script nonce="__FRAMEGUARD_NONCE__" src="/show.js"></script>
+</head><body class="remote"><main><div class="bar"><div><h1 class="brand-heading"><img class="brand-logo" src="/branding/logo.png" alt="FrameGuard Live"><small>Remote</small></h1><div class="muted brand-context" id="name">Connecting…</div></div><span class="space"></span><select id="theme" aria-label="Appearance"><option value="system">System</option><option value="dark">Dark</option><option value="light">Light</option></select><button id="full">Full screen</button></div><p class="muted remoteIntro">Trusted show network only · HTTP is unencrypted · OSC delivery unverified · <a href="https://ndi.video/" target="_blank" rel="noopener noreferrer">NDI information</a></p><nav id="showBar" class="showBar" aria-label="Show controls">
+  <span id="engine">Connecting</span>
+  <span id="issueCounts" aria-live="polite"></span>
+  <button id="nextIssue" disabled>Next issue</button>
+  <select id="jumpCamera" aria-label="Jump to camera or panel"><option>Jump to…</option></select>
+  <button id="quickGlobal" hidden>Global fallback</button>
+  <div class="audioPair" id="audioPair" hidden>
+    <button id="mute" disabled>Mute</button>
+    <button id="ack" disabled>Acknowledge all</button>
+  </div>
+</nav>
+<div id="offline" role="alert" class="warn" hidden>Engine offline. Status is stale; controls unavailable.</div><div id="message" role="alert" class="warn" hidden></div><section class="panel" id="operatorPanel"><div class="bar"><strong id="role">Read-only</strong><span class="space"></span><form id="login" class="bar" hidden><input type="password" id="password" placeholder="Operator password" aria-label="Operator password" required maxlength="256"><button>Sign in</button></form><button id="logout" hidden>Sign out</button></div><p id="counts"></p><div class="bar" id="globalControls" hidden><button data-action="arm_all">Arm continuous</button><button data-action="disarm_all">Disarm actions</button><button data-action="start_all">Start monitoring</button><button data-action="stop_all">Stop monitoring</button></div></section><section class="panel" id="globalPanel"><h2>Global fallback</h2><p id="global"></p><p id="globalWarn" class="warn" hidden>Global fallback active — individual automatic OSC suppressed.</p><div class="bar" id="fallbackControls" hidden><button data-action="global_restore" id="restore">Global restore</button><button data-action="global_reset" id="reset">Reset / rearm</button></div></section><div class="bar viewSettings"><label><input type="checkbox" id="thumbs" checked>Show previews</label><label><input type="checkbox" id="flash" checked>Flash new failures</label><span class="space"></span><select id="sort" aria-label="Sorting"><option value="fixed">Fixed order</option><option value="priority">Failures first</option></select><select id="layout" aria-label="Layout"><option value="overview">Overview</option><option value="grid">Grid</option><option value="list">List</option></select></div><section id="cameras" class="grid" aria-label="Camera monitor" style="margin-top:12px"></section>
+<section id="diagnosticDeck" aria-label="Camera diagnostics" hidden></section></main><script nonce="__FRAMEGUARD_NONCE__">
 'use strict';
 document.addEventListener('error', event => {
  const image=event.target;
@@ -20,23 +35,89 @@ document.addEventListener('error', event => {
   image.parentElement.textContent='Preview unavailable';
  }
 },true);
-const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));let snap=null,online=false,busy=false,polling=false,last='';
-function message(s){$('message').textContent=s;$('message').hidden=!s}async function post(path,data){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const j=await r.json();if(!r.ok)throw Error(j.error||'Request failed');return j}
-function controls(){const can=online&&snap?.operator&&!busy;document.querySelectorAll('[data-action],#mute,#ack').forEach(b=>b.disabled=!can);if(can){$('restore').disabled=!snap.global.active;$('reset').disabled=snap.global.active||!snap.global.latched;$('ack').disabled=!snap.alerts.active;}}
+const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));let snap=null,online=false,busy=false,last='';
+function message(s){$('message').textContent=s;$('message').hidden=!s}
+const io = new DashboardIO((path,options)=>fetch(path,options), ()=>{
+ online=false;
+ $('offline').hidden=false;
+ document.body.classList.add('stale');
+ controls();
+});
+function post(path,data){return io.post(path,data)}
+function controls(){
+ const can=online&&snap?.operator&&!busy;
+ $('engine').textContent=online?'Engine online':'Offline / stale';
+ document.body.classList.toggle('online',online);
+ document.body.classList.toggle('offline',!online);
+ document.querySelectorAll('[data-action],[data-episode],#mute,#ack').forEach(b=>b.disabled=!can);
+ $('login').querySelector('button').disabled=!online||busy;
+ $('logout').disabled=!can;
+ if(can){
+  $('restore').disabled=!snap.global.active;
+  $('reset').disabled=snap.global.active||!snap.global.latched||snap.global.met;
+  $('ack').disabled=!snap.alerts.active;
+  document.querySelectorAll('[data-action="arm"]').forEach(b=>b.disabled=!snap.states.find(s=>s.id===b.dataset.id)?.running);
+ }
+}
 const detailState=new Map(),detailSeverity=new Map();
 function statDetails(s){
  const n=s.network_stats||{},d=s.diagnostics||{},x=s.network_check||{},extra=x.extra||{},i=d.integrity||{};
- const severity=s.health==='failed'||s.error?2:n.degraded?1:0;
+ const severity=s.colour==='red'||s.observation_warning||s.error||(!s.colour&&s.health==='failed')?2:n.degraded||s.worker_fault?1:0;
  const prev=detailSeverity.get(s.id)||0;if(severity>prev)detailState.set(s.id,true);detailSeverity.set(s.id,severity);
  const fmt=(v,u='')=>typeof v==='number'&&Number.isFinite(v)?v.toFixed(1)+u:'—';
  const cells=[['Latest RTT',fmt(n.latest_ms,' ms')],['Mean RTT',fmt(n.mean_ms,' ms')],['Min / max RTT',fmt(n.min_ms,' ms')+' / '+fmt(n.max_ms,' ms')],['RTT variation',fmt(n.jitter_ms,' ms')],['ICMP loss',fmt(n.loss_pct,'%')],['Samples (up to 5 min)',n.samples??0],['Sample interval',n.interval?`${n.interval}s`:'—'],['Last check',n.checked_at||'—'],['Resolution',d.width?`${d.width} × ${d.height}`:'—'],['Frame rate',fmt(d.fps,' fps')],['Last frame age',fmt(d.frame_age,'s')],['Brightness',i.brightness>=0?fmt(i.brightness,'%'):'—'],['Static image duration',i.frozen_age>=0?fmt(i.frozen_age,'s'):'—'],['Dark image duration',i.black_age>=0?fmt(i.black_age,'s'):'—'],['Discovery',extra.discovery],['Advertised TCP endpoint',extra.tcp],['Route',extra.route],['Interface',extra.interface],['Routed next hop',extra.gateway],['Diagnostic IP',x.ip],['Diagnostic error',x.error||n.error],['Receiver note',d.note]];
  return `${n.degraded?`<div class="net-warning">Network warning: ${esc((n.reasons||[]).join(', '))} (diagnostic only)</div>`:''}<details class="stats" data-camera="${esc(s.id)}" ${detailState.get(s.id)?'open':''}><summary>Diagnostics and statistics${n.unavailable?' · unavailable':''}</summary><dl>${cells.filter(([,v])=>v!=null&&v!=='').map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl><div class="muted">ICMP measures host reachability, not video packet loss. ${n.samples?'Rolling sample history.':'Waiting for samples or disabled.'}</div></details>`;
 }
 // Click records the operator's choice before asynchronous dashboard replacement.
-$('cameras').addEventListener('click',e=>{const summary=e.target.closest('summary');if(summary&&summary.parentElement.matches('details.stats')){const d=summary.parentElement;detailState.set(d.dataset.camera,!d.open)}});
+document.addEventListener('click',e=>{const summary=e.target.closest('summary');if(summary&&summary.parentElement.matches('details.stats')){const d=summary.parentElement;detailState.set(d.dataset.camera,!d.open)}});
 
-function render(){if(!snap)return;const {states,global:g,operator}=snap;$('name').textContent=snap.name;$('role').textContent=operator?'Authenticated operator':snap.control_locked?'Read-only · control locked on monitoring Mac':'Read-only viewer';$('login').hidden=operator||!snap.control_available;if($('login').hidden)$('password').value='';$('logout').hidden=!operator;$('globalControls').hidden=!operator;$('fallbackControls').hidden=!operator;$('counts').textContent=`${states.filter(s=>s.armed).length} armed · ${states.filter(s=>s.running).length} monitored · ${states.filter(s=>s.health==='failed').length} failed · ${snap.alerts.active} outstanding alerts`;$('mute').textContent=snap.alerts.muted?'Unmute alerts':'Mute alerts';$('global').textContent=`${g.active?'ACTIVE':g.latched?'Restored — reset required':g.enabled?'Ready':'Disabled'} · ${g.failed}/${g.armed} failed · threshold ${g.required} · ${g.result}`;$('globalWarn').hidden=!g.active;$('restore').textContent=g.restore_configured?'Global restore':'Acknowledge external restore';let list=[...states];const order={red:0,purple:1,amber:2,blue:3,green:4,grey:5};if($('sort').value==='priority')list.sort((a,b)=>order[a.colour]-order[b.colour]);$('cameras').classList.toggle('list',$('layout').value==='list');$('cameras').innerHTML=list.map(s=>`<article class="${s.flash_phase&&$('flash').checked?'flash':''}"><div class="strip ${esc(s.colour)}"><span>${esc(s.name)}</span><span>${esc(s.status)}${s.flash?' · NEW':''}</span></div>${snap.previews&&$('thumbs').checked&&s.method==='ndi'?`<div class="preview">${s.thumbnail?`<img alt="Camera preview" src="/api/thumbnail/${esc(s.id)}/${esc(s.thumbnail)}">`:'Preview unavailable'}</div>`:''}<div class="inner"><div>${s.armed?'ARMED':'DISARMED'} · ${s.failures} recent failures</div><div>${esc(s.output)}</div><div>${esc(s.failure_reason)}</div>${s.network_check?.label?`<div>Network diagnostic: ${esc(s.network_check.label)}</div>`:''}${statDetails(s)}<div class="muted">${s.elapsed!=null?s.elapsed+'s since transition':''}</div>${operator?`<div class="bar actions">${[[s.armed?'disarm':'arm',s.armed?'Disarm':'Arm'],['restore','Restore'],['failure','Fail'],['reset','Reset history']].map(([a,l])=>`<button data-action="${a}" data-id="${esc(s.id)}">${l}</button>`).join('')}</div>`:''}</div></article>`).join('')||'<p>No cameras configured.</p>';controls()}
-async function refresh(){if(busy||polling)return;polling=true;try{const r=await fetch('/api/status',{cache:'no-store',signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(3000):undefined});if(!r.ok)throw Error('Offline');const next=await r.json();if(busy)return;online=true;snap=next;$('offline').hidden=true;document.body.classList.remove('stale');const key=JSON.stringify(next);if(key!==last){last=key;render()}controls()}catch(e){online=false;$('offline').hidden=false;document.body.classList.add('stale');controls()}finally{polling=false}}
+const desk = new ShowDesk({
+ local:false, details:statDetails, expansion:detailState,
+ acknowledge:episodes=>run('/api/alerts',{action:'ack',episodes})
+});
+function render(){
+ if(!snap)return;
+ const {states,global:g,operator}=snap;
+ $('name').textContent=snap.name;
+ $('role').textContent=operator?'Authenticated operator':snap.control_locked?'Read-only · control locked on monitoring Mac':'Read-only viewer';
+ $('login').hidden=operator||!snap.control_available;
+ if($('login').hidden)$('password').value='';
+ $('logout').hidden=!operator;
+ $('globalControls').hidden=!operator;
+ $('fallbackControls').hidden=!operator;
+ $('audioPair').hidden=!operator;
+ $('counts').textContent=`${states.filter(s=>s.armed).length} armed · ${states.filter(s=>s.running).length} monitored · ${snap.alerts.active} outstanding alert${snap.alerts.active===1?'':'s'}${snap.alerts.muted?' · Muted':''}`;
+ $('mute').textContent=snap.alerts.muted?'Unmute':'Mute';
+ $('mute').classList.toggle('mutedButton',snap.alerts.muted);
+ $('ack').textContent=snap.alerts.active?'Acknowledge all ('+snap.alerts.active+')':'Acknowledge all';
+ $('globalPanel').classList.toggle('active',g.active);
+ $('global').textContent=`${g.active?'ACTIVE':g.latched?'Restored — reset required':g.enabled?'Ready':'Disabled'} · ${g.failed}/${g.armed} failed · threshold ${g.required} · ${g.result}`;
+ if(g.latched&&!g.active&&g.met)$('global').textContent+=' · Recover or disarm failed cameras before reset.';
+ $('globalWarn').hidden=!g.active;
+ $('restore').textContent=g.restore_configured?'Global restore':'Acknowledge external restore';
+ const list=states.slice(),layout=$('layout').value;
+ if($('sort').value==='priority')list.sort((a,b)=>ShowDesk.priority(a)-ShowDesk.priority(b));
+ desk.render(list,{
+   layout,overview:layout==='overview',operator,flash:$('flash').checked,
+   episodes:snap.alerts.episodes,global:g,
+   preview:s=>snap.previews&&$('thumbs').checked&&s.method==='ndi'?
+    `<div class="preview">${s.thumbnail?`<img alt="Preview of ${esc(s.name)}" src="/api/thumbnail/${s.id}/${s.thumbnail}">`:'Preview unavailable'}</div>`:''
+ });
+ controls();
+}
+function refresh(){
+ return io.poll(()=>busy, next=>{
+  const key=JSON.stringify(next);
+  const changed=!online||key!==last;
+  online=true;
+  snap=next;
+  $('offline').hidden=true;
+  document.body.classList.remove('stale');
+  if(changed){render();last=key}
+  controls();
+ });
+}
 async function run(path,data){if(busy||!online)return;busy=true;controls();try{await post(path,data);message('')}catch(e){message(e.message)}finally{busy=false;last='';refresh()}}
-$('login').onsubmit=e=>{e.preventDefault();const password=$('password').value;$('password').value='';run('/api/login',{password})};$('logout').onclick=()=>run('/api/logout',{});document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b||!online||!snap?.operator)return;const s=snap.states.find(x=>x.id===b.dataset.id);if(confirm(`Confirm ${b.textContent} ${s?'for '+s.name:''}? This may send real OSC or change monitoring.`))run('/api/action',{action:b.dataset.action,id:b.dataset.id,confirmed:true})});$('mute').onclick=()=>run('/api/alerts',{action:snap.alerts.muted?'unmute':'mute'});$('ack').onclick=()=>run('/api/alerts',{action:'ack'});for(const id of ['sort','layout','thumbs','flash'])$(id).onchange=render;function theme(){document.body.classList.toggle('light',$('theme').value==='light'||$('theme').value==='system'&&matchMedia('(prefers-color-scheme: light)').matches)}$('theme').onchange=theme;theme();$('full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen?.();else document.documentElement.requestFullscreen?.().catch(()=>{})};refresh();setInterval(refresh,500);
+$('login').onsubmit=e=>{e.preventDefault();const password=$('password').value;$('password').value='';run('/api/login',{password})};$('logout').onclick=()=>run('/api/logout',{});document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b||!online||!snap?.operator)return;const s=snap.states.find(x=>x.id===b.dataset.id);if(confirm(`Confirm ${b.textContent} ${s?'for '+s.name:''}? This may send real OSC or change monitoring.`))run('/api/action',{action:b.dataset.action,id:b.dataset.id,confirmed:true})});$('mute').onclick=()=>run('/api/alerts',{action:snap.alerts.muted?'unmute':'mute'});$('ack').onclick=()=>run('/api/alerts',{action:'ack',episodes:snap.alerts.episodes});for(const id of ['sort','layout','thumbs','flash'])$(id).onchange=render;function theme(){document.body.classList.toggle('light',$('theme').value==='light'||$('theme').value==='system'&&matchMedia('(prefers-color-scheme: light)').matches)}$('theme').onchange=theme;theme();$('full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen?.();else document.documentElement.requestFullscreen?.().catch(()=>{})};refresh();setInterval(refresh,500);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 </script></body></html>

@@ -51,3 +51,6 @@ These are new proposals for review. They do not revise the historical baseline.
 - The local operator can revoke remote control without interrupting monitoring or public viewer status. Only a fresh sign-in after unlocking can recover control.
 - Explicit confirmation applies to OSC and audio tests and to stopping monitoring while armed or latched. Incoming OSC cannot supply this confirmation.
 - Native source helpers must use a validated, fixed SDK library and remove inherited loader overrides. Verify on a Mac with the supported SDK before relying on NDI.
+
+- Proposed extension to REC-14 and REC-19. Keep operators' primary camera actions accessible above diagnostic detail, with persistent issue navigation, explicit layout selection, keyboard movement and a stale-data warning. Preserve automatic diagnostic expansion.
+- Proposed extension to REC-15 and REC-20. Local and signed-in remote operators may acknowledge one displayed audio event or a displayed group without changing camera state or clearing newer incidents. Viewers retain navigation only.
