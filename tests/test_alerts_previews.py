@@ -77,9 +77,18 @@ class Features(unittest.TestCase):
             try:
                 ctl.commit({'cameras':[{'name':'A','method':'ndi','ndi_name':'A','thumbnail_enabled':True}]});cid=ctl.show['cameras'][0]['id'];s=ctl.states[cid];s.last_good=True;s.health='healthy';s.thumbnail=ndi.parse_thumbnail('T,1,1,ff0000');token=s.thumbnail['token'];url=base+'/api/thumbnail/'+cid+'/'+token
                 snap=ctl.snapshot();self.assertEqual(snap['states'][0]['thumbnail'],token);json.dumps(snap)
-                with urllib.request.urlopen(url) as r:self.assertEqual(r.headers.get_content_type(),'image/png');self.assertEqual(r.read(),s.thumbnail['png'])
+                # A thumbnail identifier alone must not grant access to private imagery.
+                for headers in ({},{'Authorization':'Bearer invalid'}):
+                    with self.assertRaises(urllib.error.HTTPError) as e:
+                        urllib.request.urlopen(urllib.request.Request(url,headers=headers),timeout=3)
+                    self.assertEqual(e.exception.code,403)
+                request=urllib.request.Request(url,headers={'Authorization':'Bearer '+server.local_token})
+                with urllib.request.urlopen(request,timeout=3) as r:
+                    self.assertEqual(r.headers.get_content_type(),'image/png')
+                    self.assertEqual(r.headers.get('Cache-Control'),'no-store')
+                    self.assertEqual(r.read(),s.thumbnail['png'])
                 s.thumbnail['stamp']-=20;self.assertIsNone(ctl.snapshot()['states'][0]['thumbnail'])
-                with self.assertRaises(urllib.error.HTTPError) as e:urllib.request.urlopen(url)
+                with self.assertRaises(urllib.error.HTTPError) as e:urllib.request.urlopen(request,timeout=3)
                 self.assertEqual(e.exception.code,404)
                 s.thumbnail=ndi.parse_thumbnail('T,1,1,ff0000');s.last_good=False;self.assertIsNone(ctl.snapshot()['states'][0]['thumbnail'])
             finally:server.shutdown();server.server_close();ctl.close()

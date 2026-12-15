@@ -42,3 +42,12 @@ Priority classifications were proposed but not separately approved. Recover the 
 
 - FGL-PKG-001: provide a double-clickable Apple Silicon macOS 15+ application candidate with bundled Python and locally staged NDI runtime; source launcher remains supported. No target Homebrew/Python/SDK requirement intended; verify on clean target.
 - FGL-PKG-002: preserve show data/disarmed startup, browser dashboard, local/remote access defaults; native quit confirmation and cooperative per-directory instance lock. Quit must not emit restoration/failure OSC.
+
+## v0.14 development proposals
+
+These are new proposals for review. They do not revise the historical baseline.
+
+- Local show data and commands require a per-launch session, including previews. Reopening the dashboard must preserve current camera and latch states.
+- The local operator can revoke remote control without interrupting monitoring or public viewer status. Only a fresh sign-in after unlocking can recover control.
+- Explicit confirmation applies to OSC and audio tests and to stopping monitoring while armed or latched. Incoming OSC cannot supply this confirmation.
+- Native source helpers must use a validated, fixed SDK library and remove inherited loader overrides. Verify on a Mac with the supported SDK before relying on NDI.

@@ -23,7 +23,7 @@ class Controller:
         self.db=sqlite3.connect(self.dir/'events.sqlite3',check_same_thread=False)
         self.db.execute('CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY, stamp TEXT, show TEXT, camera TEXT, message TEXT)'); self.db.commit()
         self.show=config.validate_show(json.loads(self.path.read_text())) if self.path.exists() else config.validate_show({})
-        self.global_active=False; self.global_latched=False; self.global_result='No action requested'; self.remote_info={}
+        self.global_active=False; self.global_latched=False; self.global_result='No action requested'; self.remote_info={}; self.remote_access=None
         self.alerts=Alerts(self.show['audio'],self.dir); self.states={}; self.workers={}; self.threads=[]; self.closed=False
         self.camera_threads={}; self.stats_threads={}; self.observation_times={}; self.osc_counts={'sent':0,'errors':0}; self.incoming_service=None; self.health=Health()
         with self.lock:
@@ -298,6 +298,8 @@ class Controller:
             if id is None:
                 if action in ('global_restore','global_reset'): return self._global_command(action,confirmed)
                 if action not in ('arm_all','disarm_all','stop_all','start_all'): raise ValueError('Unknown global action')
+                if action=='stop_all' and not confirmed and (self.global_latched or any(s.armed for s in self.states.values())):
+                    raise PermissionError('Confirm stopping monitoring and disarming all cameras')
                 for c in self.show['cameras']:
                     s=self.states[c['id']]
                     if action=='arm_all' and c['enabled'] and c['mode']=='continuous' and s.running:
@@ -324,9 +326,24 @@ class Controller:
                 if (s.health!='healthy' or s.last_good is not True or s.error) and not confirmed: raise PermissionError('Confirm restoration without verified healthy camera')
                 self._actions(c,s,s.manual_restore(now))
             elif action=='reset': s.reset_history()
-            elif action in ('test_failure','test_restore'): self._actions(c,s,[action[5:]],test=True)
+            elif action in ('test_failure','test_restore'):
+                if not confirmed: raise PermissionError('Confirm transmission of real test OSC')
+                self._actions(c,s,[action[5:]],test=True)
             else: raise ValueError('Unknown camera action')
             self._evaluate_global(); self.log(c['name'],'Operator: '+action)
+
+    def remote_control(self, action, confirmed=False):
+        with self.lock:
+            access = self.remote_access
+            if not access or not access.enabled:
+                raise ValueError('Remote control is not configured')
+            if action not in ('lock', 'unlock'):
+                raise ValueError('Unknown remote control setting')
+            if confirmed is not True:
+                raise PermissionError('Confirm remote control change on the monitoring Mac')
+            access.set_locked(action == 'lock')
+            self.log('', 'Remote control locked and sessions revoked' if action == 'lock'
+                     else 'Remote operator sign-ins allowed')
 
     def alert_command(self,action):
         with self.lock:
@@ -356,7 +373,7 @@ class Controller:
                 result.append({'thumbnail':t['token'] if t else None,'failure_reason':s.failure_reason if s.health=='failed' else '', 'flash':s.flash(now),'flash_phase':s.flash(now) and int(now-s.failed_at)%2==0,'id':c['id'],'armed':s.armed,'running':s.running,'health':s.health,'colour':colour,'status':label,'failures':len(s.failures),'inhibited':s.inhibited,'output':s.output,'error':s.error,'diagnostics':s.diagnostics,'network_check':s.network_check,'network_stats':s.network_stats,'elapsed':round(now-s.failed_at) if s.health=='failed' and s.failed_at is not None else round(now-s.recovered_at) if s.recovered_at is not None else None})
             events=[dict(zip(('stamp','camera','message'),r)) for r in self.db.execute('SELECT stamp,camera,message FROM events ORDER BY id DESC LIMIT 100')]
             armed,failed,required,met=self._global_counts()
-            return {'show':self.show,'states':result,'events':events,'ndi_available':ndi.available(),'alerts':self.alerts.snapshot(),'global':{'active':self.global_active,'latched':self.global_latched,'armed':armed,'failed':failed,'required':required,'met':met,'result':self.global_result},'remote':self.remote_info,'system_health':self.health.snapshot(self,now),'incoming_osc':self.incoming_service.snapshot() if self.incoming_service else None}
+            return {'show':self.show,'states':result,'events':events,'ndi_available':ndi.available(),'alerts':self.alerts.snapshot(),'global':{'active':self.global_active,'latched':self.global_latched,'armed':armed,'failed':failed,'required':required,'met':met,'result':self.global_result},'remote':self.remote_info | (self.remote_access.status() if self.remote_access else {}),'system_health':self.health.snapshot(self,now),'incoming_osc':self.incoming_service.snapshot() if self.incoming_service else None}
 
     def close(self):
         with self.lock:

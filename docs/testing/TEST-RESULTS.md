@@ -27,3 +27,9 @@ Maintainer reported working remote access from native Mac app. Scope/details of 
 Aikido reported four low-severity potential SSRF sinks in macos/desktop.py. Inspection: self-test only, loopback URL constructed by DesktopSession, no user URL input or returned response to a remote requester. Replaced generic URL opener with direct loopback HTTPConnection, fixed paths and response validation. Added proxy and redirect regressions; no local execution or scanner rescan yet. Physical acceptance unchanged.
 
 Aikido reported eight assertion-based checks in macos/desktop.py. Six were already removed by the loopback self-test hardening; replaced remaining sound/NDI checks and the build interpreter guard with explicit exceptions. Added missing-asset negative tests and Python -O desktop regression CI step. Execution and Aikido rescan pending; not locally verified.
+
+## v0.14.0-dev access and confirmation pass · 15 December 2026
+
+On an arm64 Mac, the Python 3.13.18 no-skip runner passed 103 tests, including the SDK-independent native integrity test. Both dashboard syntax checks, five shell syntax checks, compileall, Python -O desktop checks and the two-cycle rehearsal passed. The earlier 101-test revision also passed Python 3.10 and an IP-only macOS bundle build, ad-hoc signature validation and frozen self-test. pip-audit found no known advisories among the 12 resolved Python build and browser-test packages checked at this point. This does not cover native system libraries or browser binaries.
+
+Local Chromium launch was denied by the macOS process sandbox. Hosted Chromium, Safari, native SDK hardware, real LAN/QLab operation and external scanner review are separate gates. The changes incorporate work previously tested on branches #6 and #7. No physical or release approval is implied.

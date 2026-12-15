@@ -51,7 +51,7 @@ class Integration(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             sent=[]; c=Controller(d,probe=lambda ip:True,sender=lambda *a:sent.append(a)); server=make_server(c,0); thread=threading.Thread(target=server.serve_forever,daemon=True); thread.start(); base=f'http://127.0.0.1:{server.server_port}'
             def post(path,body,origin=base):
-                req=urllib.request.Request(base+path,json.dumps(body).encode(),{'Content-Type':'application/json','Origin':origin}); return urllib.request.urlopen(req).status
+                req=urllib.request.Request(base+path,json.dumps(body).encode(),{'Content-Type':'application/json','Origin':origin,'Authorization':'Bearer '+server.local_token}); return urllib.request.urlopen(req).status
             try:
                 self.assertEqual(urllib.request.urlopen(base+'/').status,200)
                 with self.assertRaises(urllib.error.HTTPError) as e: post('/api/config',{},'http://evil.invalid')
@@ -65,7 +65,7 @@ class Integration(unittest.TestCase):
                 post('/api/action',{'action':'restore','id':cid}); self.assertEqual(sent[-1][2],'/restore')
                 with self.assertRaises(urllib.error.HTTPError) as e: post('/api/config',{'show':{'name':'Changed','cameras':[]}})
                 self.assertEqual(e.exception.code,409)
-                post('/api/action',{'action':'stop_all'}); self.assertTrue(all(not x['running'] for x in c.snapshot()['states'])); post('/api/action',{'action':'start_all'}); self.assertTrue(all(x['running'] for x in c.snapshot()['states']))
+                post('/api/action',{'action':'stop_all','confirmed':True}); self.assertTrue(all(not x['running'] for x in c.snapshot()['states'])); post('/api/action',{'action':'start_all'}); self.assertTrue(all(x['running'] for x in c.snapshot()['states']))
             finally: server.shutdown(); server.server_close(); c.close()
             c2=Controller(d,probe=lambda ip:True,sender=lambda *a:sent.append(a)); self.assertEqual(len(c2.snapshot()['states']),8); self.assertFalse(any(x['armed'] for x in c2.snapshot()['states'])); c2.close()
 if __name__=='__main__': unittest.main()

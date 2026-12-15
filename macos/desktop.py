@@ -62,7 +62,7 @@ class Delegate(NSObject):
         application().setMainMenu_(menu)
     def openDashboard_(self,sender):
         if getattr(self,'session',None):
-            A.NSWorkspace.sharedWorkspace().openURL_(NSURL.URLWithString_(self.session.url))
+            A.NSWorkspace.sharedWorkspace().openURL_(NSURL.URLWithString_(self.session.browser_url()))
     def applicationShouldHandleReopen_hasVisibleWindows_(self,app,visible):
         if getattr(self,'window',None): self.window.makeKeyAndOrderFront_(None)
         self.openDashboard_(None); return True
@@ -103,7 +103,7 @@ def self_test(require_ndi=False):
     with tempfile.TemporaryDirectory() as d:
         session=DesktopSession(d,port=0)
         try:
-            verify_dashboard(session.server.server_port)
+            verify_dashboard(session.server.server_port, session.server.local_token)
             verify_runtime(require_ndi)
         finally: session.close()
 

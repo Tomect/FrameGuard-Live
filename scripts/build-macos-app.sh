@@ -17,12 +17,13 @@ VERSION="$(tr -d '\r\n' < VERSION)"
 [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.-]+)?$ ]] || { echo 'Invalid VERSION' >&2; exit 1; }
 SHORT="${VERSION%%-*}"
 if [[ "$IP_ONLY" == 0 ]]; then
-  SDK="${NDI_SDK_DIR:-/Library/NDI SDK for Apple}"
-  LIB="${NDI_LIB_PATH:-$(find "$SDK" /usr/local/lib -name libndi.dylib -print -quit 2>/dev/null || true)}"
+  SDK="$(/usr/bin/python3 -I ndi_probe/sdk_paths.py sdk "${NDI_SDK_DIR:-/Library/NDI SDK for Apple}")"
+  LIB="${NDI_LIB_PATH:-$(/usr/bin/find "$SDK" -name libndi.dylib -print -quit 2>/dev/null || true)}"
   NOTICE="${NDI_NOTICE_PATH:-$(find "$SDK" -name Processing.NDI.Lib.Licenses.txt -print -quit 2>/dev/null || true)}"
   EULA="${NDI_EULA_PATH:-}"
   [[ -f "$LIB" && -f "$NOTICE" && -f "$EULA" ]] || { echo 'Set NDI_LIB_PATH, NDI_NOTICE_PATH and NDI_EULA_PATH to the actual SDK runtime, notices and licence agreement. No proprietary runtime is downloaded automatically.' >&2; exit 1; }
-  lipo "$LIB" -verify_arch arm64
+  LIB="$(/usr/bin/python3 -I ndi_probe/sdk_paths.py library "$LIB")"
+  /usr/bin/lipo "$LIB" -verify_arch arm64
   NDI_LIB_PATH="$LIB" ./ndi_probe/build.sh
 fi
 mkdir -p "$ROOT/dist"

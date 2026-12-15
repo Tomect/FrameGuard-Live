@@ -1,5 +1,11 @@
 # Change log
 
+## v0.14.0-dev — show operations and dashboard access
+- Integrate and extend the per-launch local dashboard session and native SDK checks from earlier work in #7 and #6. Reopen the dashboard from the Dock or press Return in an interactive source Terminal. Bare local bookmarks no longer grant access.
+- Add a local remote-control lock, revoke active sessions, restrict dashboard scripts and request formats, and keep detailed global errors local. Read-only LAN viewing and explicitly shared previews continue during lock.
+- Require confirmation for real test sends and for stopping all monitoring while armed or latched. Incoming OSC monitor stop is rejected in those states.
+- Add a repeatable eight-camera synthetic rehearsal with local and read-only dashboards. No SDK, production data or QLab workspace required.
+
 ## v0.13.0-dev — macOS app candidate
 - Replace remaining packaged self-test and build-interpreter assertions with explicit exceptions; check missing runtime assets and desktop regressions under Python -O.
 - Harden frozen dashboard self-test: direct loopback HTTP connection, fixed resource paths, no proxy/redirect handling and explicit response validation (Aikido SSRF finding).

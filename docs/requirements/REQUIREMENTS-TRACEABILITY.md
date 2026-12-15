@@ -29,3 +29,11 @@ Maintainer reported two consecutive clean regression runs (first explicitly 77/7
 FGL-PKG-001 verification hardening: watchdog/self_test.py and tests/test_desktop_session.py (fixed local destination, proxy independence, redirect rejection, invalid port); regression and frozen CI execution pending.
 
 FGL-PKG-001: verify_runtime and the build interpreter guard must fail explicitly even with Python optimisation; missing sound/NDI regressions and Python -O CI step added. Results pending.
+
+## v0.14 development amendments
+
+| Scope | Implementation | Automated evidence and remaining checks |
+|---|---|---|
+| REC-01, REC-15, local session | watchdog/server.py, index.html, desktop_session.py, macos/desktop.py | test_local_auth.py, test_alerts_previews.py, test_dashboard_access.py, browser_smoke.py. Safari handoff pending. |
+| REC-09–12, REC-15, operator access | watchdog/remote.py, server.py, controller.py, both dashboards | test_dashboard_access.py, test_global_remote.py, scripts/rehearse.py. Isolated physical LAN and QLab checks pending. |
+| REC-03, REC-16, native helper | ndi_probe/sdk_paths.py, build.sh, watchdog/ndi.py, scripts | test_sdk_paths.py and test_ndi.py. Full SDK build and vendor/runtime review pending. |

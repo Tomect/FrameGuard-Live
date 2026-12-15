@@ -4,3 +4,10 @@ Two consecutive successful regression runs and satisfactory local testing report
 v0.12.0: settings require restart; no automatic worker restart, live memory/system-wide CPU, native-helper resource accounting or QLab delivery verification. Reply is command handling status only. Incoming counters/history are session-only.
 
 macOS app candidate: actual native SDK bundle and clean-target operation unverified; macOS 15+ arm64 initial target; ad-hoc signature only, no distribution authorisation. Python/third-party licence notice inventory, signing/notarisation and application icon remain outstanding. Older releases do not honour the new data-directory lock.
+
+## v0.14 development
+
+- Local links grant access until restart. Session storage may be unavailable in restricted browsers. Reopen from the app or launcher. Browser extensions and compromised local accounts remain outside the trust boundary.
+- Remote lock affects control only, including authenticated alert actions. Read-only status and shared previews remain public on the selected LAN. The listener uses HTTP. No TLS, per-operator identity or remote Internet deployment is provided.
+- Existing OSC cue lists that stop monitoring while armed or latched require operator review. Confirmation now requires a dashboard.
+- Source SDK path validation uses POSIX ownership and mode checks. It cannot evaluate arbitrary ACLs or establish vendor authenticity. Clean-target, SDK, hardware and endurance acceptance remain outstanding.

@@ -14,6 +14,11 @@ import uuid
 HELPER=(Path(sys.executable).resolve().parent.parent/'Helpers'/'ndi_probe' if getattr(sys,'frozen',False) else Path(__file__).resolve().parent.parent/'ndi_probe'/'ndi_probe')
 
 
+def helper_environment():
+    # Do not allow inherited loader overrides to redirect native dependencies.
+    return {key:value for key,value in os.environ.items() if not key.startswith('DYLD_') and key not in ('LD_LIBRARY_PATH','LD_PRELOAD','LD_AUDIT')}
+
+
 def available():
     return HELPER.is_file() and os.access(HELPER,os.X_OK)
 
@@ -26,7 +31,7 @@ def source_ip(address):
 def scan():
     if not available(): raise ValueError('NDI helper not built. Run ndi_probe/build.sh and restart or rescan.')
     try:
-        p=subprocess.run([str(HELPER),'scan'],capture_output=True,text=True,timeout=12,check=True)
+        p=subprocess.run([str(HELPER),'scan'],capture_output=True,text=True,timeout=12,check=True,env=helper_environment())
     except subprocess.CalledProcessError as e: raise ValueError('NDI scan failed: '+e.stderr.strip()[:300]) from e
     except (OSError,subprocess.TimeoutExpired) as e: raise ValueError('NDI scan could not complete: '+str(e)) from e
     sources=[]
@@ -93,7 +98,7 @@ def observations(c,stop):
         try:
             args=[str(HELPER),'watch',c['ndi_name'],c['ndi_address'],str(c.get('thumbnail_interval',5) if c.get('thumbnail_enabled') else 0)]
             if analyse: args += [str(c['black_limit'] if c['black_enabled'] else -1),str(c['freeze_limit'] if c['freeze_enabled'] else -1),str(gap)]
-            proc=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,bufsize=0)
+            proc=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,bufsize=0,env=helper_environment())
             selector=selectors.DefaultSelector(); selector.register(proc.stdout,selectors.EVENT_READ)
             while not stop.is_set():
                 ready=selector.select(.1); now=time.monotonic()

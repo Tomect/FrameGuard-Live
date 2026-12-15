@@ -20,7 +20,7 @@ class DesktopSessionTests(unittest.TestCase):
             try:
                 with self.assertRaises(RuntimeError): DesktopSession(d,0)
                 with patch.dict(os.environ, {'http_proxy':'http://127.0.0.1:1','HTTP_PROXY':'http://127.0.0.1:1','NO_PROXY':''}):
-                    verify_dashboard(s.server.server_port)
+                    verify_dashboard(s.server.server_port, s.server.local_token)
                 with self.assertRaises(ValueError): s.start_remote('0.0.0.0')
                 with self.assertRaises(ValueError): s.start_remote('192.168.1.2','short')
             finally: s.close()
