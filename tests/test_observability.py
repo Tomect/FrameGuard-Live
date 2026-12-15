@@ -42,7 +42,7 @@ class Observability(unittest.TestCase):
                 h=c.snapshot()['system_health']
                 self.assertEqual(h['workers_expected'],1)
                 self.assertEqual(h['workers_alive'],1)
-                c.command('stop_all')
+                c.command('stop_all',confirmed=True)
                 self.assertEqual(c.snapshot()['system_health']['workers_expected'],0)
             finally: service.close(); c.close()
     def test_lan_and_reply_validation(self):

@@ -27,3 +27,25 @@ Maintainer reported working remote access from native Mac app. Scope/details of 
 Aikido reported four low-severity potential SSRF sinks in macos/desktop.py. Inspection: self-test only, loopback URL constructed by DesktopSession, no user URL input or returned response to a remote requester. Replaced generic URL opener with direct loopback HTTPConnection, fixed paths and response validation. Added proxy and redirect regressions; no local execution or scanner rescan yet. Physical acceptance unchanged.
 
 Aikido reported eight assertion-based checks in macos/desktop.py. Six were already removed by the loopback self-test hardening; replaced remaining sound/NDI checks and the build interpreter guard with explicit exceptions. Added missing-asset negative tests and Python -O desktop regression CI step. Execution and Aikido rescan pending; not locally verified.
+
+## v0.14.0-dev access and confirmation pass · 15 December 2026
+
+On an arm64 Mac, the Python 3.13.18 no-skip runner passed 103 tests, including the SDK-independent native integrity test. Both dashboard syntax checks, five shell syntax checks, compileall, Python -O desktop checks and the two-cycle rehearsal passed. The earlier 101-test revision also passed Python 3.10 and an IP-only macOS bundle build, ad-hoc signature validation and frozen self-test. pip-audit found no known advisories among the 12 resolved Python build and browser-test packages checked at this point. This does not cover native system libraries or browser binaries.
+
+Local Chromium launch was denied by the macOS process sandbox. Hosted Chromium, Safari, native SDK hardware, real LAN/QLab operation and external scanner review are separate gates. The changes incorporate work previously tested on branches #6 and #7. No physical or release approval is implied.
+
+## v0.14.0-dev overview pass · 15 December 2026
+
+107 regression tests passed on Python 3.13.18, including the new scoped alert and stale worker cases. Shared and inline JavaScript, compileall, shell checks, optimised desktop tests and the two-cycle rehearsal passed. In a local in-app browser with simulated signals, all eight cameras' primary controls fit a 1280×720 viewport with two simultaneous failures. Verified Next issue, Details, one of two alerts acknowledged independently, remote login, local lock and read-only transition. Phone layouts were inspected at 390 and 375 CSS pixels. These are synthetic observations. Hardware, user-configured zoom and other browsers require independent verification.
+
+## v0.14.0-dev preflight and incident pass · 15 December 2026
+
+The first hosted Linux run of the scoped-acknowledgement test exposed an unstable fixture. A healthy worker could clear directly injected alerts before the test checked them. The test now uses idle simulated workers for this case. The browser rehearsal still drives failures and recoveries through the real controller using synthetic observations.
+
+All 109 tests passed locally on arm64 macOS with Python 3.10 and 3.13.18. Compileall, three JavaScript syntax checks, five shell syntax checks, eight optimised desktop tests and a two-cycle rehearsal passed. In the in-app browser, verified four preflight findings, disabled show controls while locked, continued alert access, marker creation with two failures and one pending restoration, search, filter and confirmed unlock. Eight manual action rows stayed inside 1280×720. See the pull request for hosted results and longer rehearsal evidence.
+
+### Issue navigation correction
+
+Hosted Chromium on 35869c0 reached the first fault again after an operator inspected a healthy neighbour. The shared dashboard now remembers the last affected camera until it clears. The browser test checks the 2 → 3 → 7 keyboard and button sequence. Refer to the PR checks for the post-fix browser result.
+
+After the correction, 109 tests on each of Python 3.10 and 3.13, the optimised desktop checks, compilation, JavaScript and shell syntax and the short rehearsal passed locally. A separate Node check iterated every nonempty subset of affected cameras for one to eight inputs, visiting healthy cameras between each Next issue action. All 3,586 transitions followed the expected order.

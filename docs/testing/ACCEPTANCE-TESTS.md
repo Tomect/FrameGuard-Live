@@ -34,3 +34,13 @@ Maintainer reported satisfactory local testing and authorised merge on 30 Novemb
 - [ ] AT-23: full SDK app build on arm64, signature and frozen self-test, extract/install on clean macOS 15+ without Python/Homebrew/SDK; launch, discovery, reception, local/remote OSC, audio, persistence, quit/reopen and duplicate launch; verify no unintended outgoing commands.
 
 - [ ] AT-24: verify branded header and tab icon on local/remote Safari and Chromium in both themes, armed view stays compact, iOS home-screen icon, and packaged asset availability; verify unknown asset URLs denied and remote permissions unchanged.
+
+## Live dashboard rehearsal
+
+- With a dedicated test show, verify eight cameras on the intended screen at the intended display zoom. Check Auto, Grid, List and Overview before and after external arming. Confirm the card controls stay reachable with concurrent failures and network degradation.
+- With cameras 2 and 7 failed, use Next issue to reach 2, Right to inspect 3 and Next issue to reach 7. Check Home/End, open Details and return. Verify no OSC or audio action. Check diagnostic expansion, readable focus and preview expiry with light, dark and reduced-motion preferences.
+- Trigger two audible incidents. Acknowledge one on the local dashboard and one from a signed-in remote device. Verify recovery and new failures remain independent. Check late acknowledgements cannot clear replacement alerts.
+- Stop the test listener or disconnect a test viewer. Verify a stale warning and disabled commands. Check lock, logout, fresh login, stale status recovery and expiry on the actual isolated LAN. Confirm incoming OSC monitor stop is rejected while armed or latched.
+
+- Review Preflight against a missing failure command, missing auto-restore address and an external camera with its listener off. Verify no cue is sent.
+- Lock the local tab, reload and exercise navigation, mute, Ack and Mark time. Verify that fallback and incoming control still use the normal decision rules. Unlock deliberately. Confirm the marker and filtered export match the rehearsal timeline. Check no raw marker appears on the remote viewer or in the diagnostic archive.

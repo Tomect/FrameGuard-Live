@@ -5,7 +5,7 @@ from .controller import Controller
 from .incoming import OSCService
 from .instance import InstanceLock
 from .remote import RemoteAccess
-from .server import make_server
+from .server import make_server, local_dashboard_url
 
 class DesktopSession:
     def __init__(self,directory,port=8080,controller_factory=Controller):
@@ -25,6 +25,8 @@ class DesktopSession:
             if self.controller: self.controller.close()
             self.lock.close()
             raise
+    def browser_url(self):
+        return local_dashboard_url(self.server)
     def start_remote(self,ip,password=None,previews=False):
         if self.remote: raise ValueError('Stop the existing remote dashboard first')
         address=ipaddress.IPv4Address(ip)
@@ -34,8 +36,6 @@ class DesktopSession:
         if type(previews) is not bool: raise ValueError('Invalid preview setting')
         self.remote=make_server(self.controller,self.server.server_port,str(address),RemoteAccess(password,previews))
         url=f'http://{address}:{self.server.server_port}'
-        with self.controller.lock:
-            self.controller.remote_info={'url':url,'control':password is not None,'previews':previews}
         threading.Thread(target=self.remote.serve_forever,daemon=True,name='desktop-remote').start()
         return url
     def stop_remote(self):
@@ -43,7 +43,6 @@ class DesktopSession:
             self.remote.shutdown()
             self.remote.server_close()
             self.remote=None
-            with self.controller.lock: self.controller.remote_info={}
     def close(self):
         try:
             self.stop_remote()

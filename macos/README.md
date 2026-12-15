@@ -30,3 +30,5 @@ git commit -m "Lock FrameGuard Python tooling dependencies"
 ```
 
 The lock includes transitive Python dependencies for the supported tooling environments. The source application still supports Python 3.10+ as previously documented. The existing pip build and CI installation commands are unchanged until the generated lock has been reviewed and integrated; merely generating it does not enforce reproducible builds. NDI, the Python interpreter, macOS and Chromium binaries are outside the Python package lock. Do not hand-author resolved package versions or hashes.
+
+Local dashboard control now requires a randomly generated per-launch capability token, passed via a browser URL fragment and removed from the address bar. Use Open Dashboard from the Dock app after a restart or in a new browser tab. No additional password prompt. The token remains in tab-scoped browser storage until the tab closes, and is invalidated when the local server restarts. Remote operator authentication and read-only mode remain separate.

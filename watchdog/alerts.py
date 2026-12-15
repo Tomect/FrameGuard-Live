@@ -2,6 +2,7 @@
 import subprocess
 import threading
 import time
+import uuid
 from pathlib import Path
 
 SOUND=Path(__file__).with_name('alert.wav')
@@ -10,18 +11,19 @@ class Alerts:
     def __init__(self,settings,directory=None):
         self.lock=threading.RLock(); self.settings=dict(settings); self.active=set(); self.muted=False
         self.pending=False; self.test=False; self.next_due=0.; self.error=''; self.stop=threading.Event()
-        self.directory=Path(directory) if directory else None; self.names={}; self.reasons={}
+        self.directory=Path(directory) if directory else None; self.names={}; self.reasons={}; self.episodes={}
         self.thread=threading.Thread(target=self._run,daemon=True,name='audio-alerts'); self.thread.start()
 
     def configure(self,settings):
         with self.lock:
             if self.settings!=settings:
                 self.settings=dict(settings); self.pending=False; self.next_due=0.
-                if settings['mode']=='off': self.active.clear(); self.names.clear(); self.reasons.clear()
+                if settings['mode']=='off': self.active.clear(); self.names.clear(); self.reasons.clear(); self.episodes.clear()
 
     def trigger(self,id,name=None,reason=None):
         with self.lock:
             if self.settings['mode']=='off': return
+            self.episodes[id] = uuid.uuid4().hex
             self.active.add(id); self.names[id]=name or id; self.reasons[id]=reason or 'Signal unavailable'
             if not self.muted: self.pending=True
 
@@ -31,12 +33,24 @@ class Alerts:
 
     def clear(self,id):
         with self.lock:
+            self.episodes.pop(id, None)
             self.active.discard(id); self.names.pop(id,None); self.reasons.pop(id,None)
             if not self.active: self.pending=False
 
+    def acknowledge(self, episodes):
+        """A stale dashboard cannot silence a new incident on the same camera."""
+        with self.lock:
+            if not isinstance(episodes, dict) or not episodes:
+                raise ValueError('Select an active alert')
+            if any(not isinstance(key, str) or not isinstance(value, str)
+                   or self.episodes.get(key) != value for key, value in episodes.items()):
+                raise ValueError('Alerts changed. Check the current alerts and try again.')
+            for key in episodes:
+                self.clear(key)
+
     def command(self,action):
         with self.lock:
-            if action=='ack': self.active.clear(); self.names.clear(); self.reasons.clear(); self.pending=False
+            if action=='ack': self.active.clear(); self.names.clear(); self.reasons.clear(); self.episodes.clear(); self.pending=False
             elif action=='mute': self.muted=True; self.pending=False; self.test=False
             elif action=='unmute': self.muted=False; self.next_due=0.
             elif action=='test':
@@ -45,7 +59,7 @@ class Alerts:
             else: raise ValueError('Unknown alert action')
 
     def snapshot(self):
-        with self.lock: return {'muted':self.muted,'active':sorted(self.active),'error':self.error}
+        with self.lock: return {'muted':self.muted,'active':sorted(self.active),'episodes':dict(self.episodes),'error':self.error}
 
     def _run(self):
         proc=None; testing=False

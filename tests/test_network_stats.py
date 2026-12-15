@@ -79,7 +79,7 @@ class StatsTests(unittest.TestCase):
         if not shutil.which('node'):self.skipTest('Node.js unavailable')
         root=Path(__file__).resolve().parent.parent
         for page in ['index','remote']:
-            html=(root/'watchdog'/f'{page}.html').read_text();helper=html[html.index('const detailState='):html.index('function render(){')]
+            html=(root/'watchdog'/f'{page}.html').read_text();helper=html[html.index('const detailState='):html.index('// Click records')]
             code='const $=()=>({addEventListener(){}}),esc=x=>String(x??""),assert=require("assert");\n'+helper+'''
 const s={id:'a',health:'healthy',network_stats:{}};
 const open=()=>statDetails(s).includes(' open>');

@@ -24,3 +24,15 @@ Incoming listener stop/resume is session-only, not a change to saved settings. S
 macOS app candidate: PyInstaller onedir with Cocoa Dock lifecycle, existing browser operational UI, same data path and separate opt-in remote server. Local SDK staged in Contents/Frameworks with receiver in Contents/Helpers, exact dependency validation and ad-hoc signing. IP-only CI never embeds proprietary runtime; no public distribution. Native quit confirmation, advisory lock shared by updated source and app, no automatic output change on shutdown.
 
 Frozen dashboard self-test uses a direct HTTPConnection to literal IPv4 loopback and the actual local server port, fixed paths, no proxies or redirects, and bounded validated responses. No change to normal host/remote operation. Addresses Aikido low-severity SSRF findings in the former urllib self-test calls.
+
+## v0.14 development decisions
+
+Adapt the repository's earlier local authentication and native helper work (#7 and #6). A high-entropy per-launch capability avoids typing credentials at show start. Use tab session storage and authenticated same-origin fetches, including for preview blobs. Keep the token out of ordinary HTTP URLs, cookies, diagnostic exports and the native status label. The source Terminal supports reopening without restarting the engine.
+
+Remote control can be locked independently of remote viewing. Serialize revocation and command dispatch on the controller lock. Hash passwords outside that lock and invalidate in-flight authentication when lock state changes. Keep the controller free of client writes. Restrict LAN request concurrency separately from the local listener. The dashboard script nonce is distinct from any operator credential.
+
+Validate the installed SDK and pin the source helper to its canonical library. Private packaged runtime paths remain bundle-relative. Keep IP-only testing independent of the SDK.
+
+Overview places expanded diagnostics below the camera grid. Grid and List retain inline expansion. Keep action elements stable through telemetry refresh, separate acknowledgement from Fail, and use only navigation shortcuts on a focused card. Monitor freshness is advisory and never dispatches OSC. Each active audio episode has a new identifier. Dashboard acknowledgement compares the displayed set under the alert lock so a delayed click cannot clear a later incident. Existing argument-free OSC acknowledgement still clears all current alerts.
+
+The local tab lock is a presentation safeguard, independent of remote session revocation. Keep acknowledgement, mute, navigation and marking available while locked. Preflight uses existing state without I/O. Store bookmarks as ordinary, timestamped local events to preserve the existing database schema. Search and export operate on the same 100-row window. Remote projection and sanitised diagnostics omit markers, raw events and preflight details.

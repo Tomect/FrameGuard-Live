@@ -1,5 +1,14 @@
 # Change log
 
+## v0.14.0-dev — show operations and dashboard access
+- Add advisory Preflight checks, a local tab lock, incident markers and search/filter/export for the latest 100 local events.
+- Add an armed overview with controls above expanded diagnostics, sticky issue and camera navigation that preserves your place while checking healthy cameras, keyboard focus, local health and global fallback shortcuts, and per-camera alert acknowledgement on both operator dashboards.
+- Guard acknowledgements against changed incidents. Surface stale observations independently of camera health and discard pre-command status responses. No automatic retry after an ambiguous control timeout.
+- Integrate and extend the per-launch local dashboard session and native SDK checks from earlier work in #7 and #6. Reopen the dashboard from the Dock or press Return in an interactive source Terminal. Bare local bookmarks no longer grant access.
+- Add a local remote-control lock, revoke active sessions, restrict dashboard scripts and request formats, and keep detailed global errors local. Read-only LAN viewing and explicitly shared previews continue during lock.
+- Require confirmation for real test sends and for stopping all monitoring while armed or latched. Incoming OSC monitor stop is rejected in those states.
+- Add a repeatable eight-camera synthetic rehearsal with local and read-only dashboards. No SDK, production data or QLab workspace required.
+
 ## v0.13.0-dev — macOS app candidate
 - Replace remaining packaged self-test and build-interpreter assertions with explicit exceptions; check missing runtime assets and desktop regressions under Python -O.
 - Harden frozen dashboard self-test: direct loopback HTTP connection, fixed resource paths, no proxy/redirect handling and explicit response validation (Aikido SSRF finding).

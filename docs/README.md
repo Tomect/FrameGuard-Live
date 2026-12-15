@@ -1,5 +1,6 @@
 # Engineering documentation
 FrameGuard Live is AI-generated software developed using OpenAI ChatGPT under TEC Team direction.
+- [Operator quick guide](SHOW-GUIDE.md)
 - [Requirements baseline recovery](requirements/SRS.md)
 - [Traceability](requirements/REQUIREMENTS-TRACEABILITY.md)
 - [Architecture](design/ARCHITECTURE.md)

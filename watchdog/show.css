@@ -1,0 +1,180 @@
+/* Keep operational controls visible while the operator reads diagnostics. */
+:root{--bar-height:60px;--accent:#89c7ff;--accent-bg:#193550}
+body.light{--accent:#164b85;--accent-bg:#deedff;--input:#f7f9fc}
+[hidden],.actions:empty,.source:empty,.previewSlot:empty{display:none!important}
+main{padding:16px 20px}
+button,input,select{min-width:0}
+button:not(:disabled):hover,summary:hover{border-color:var(--muted)}
+button,summary,select{touch-action:manipulation}
+button:focus-visible,select:focus-visible,summary:focus-visible,article:focus,.panel:focus{
+ outline:3px solid var(--accent);outline-offset:2px
+}
+summary,article,.panel,details{scroll-margin-top:calc(var(--bar-height) + 14px)}
+.brand-context,#armSummary,.signal,.output,.source,.extra,.alertLine,#globalDetails,#global{
+ overflow-wrap:anywhere
+}
+.showBar{
+ display:flex;align-items:center;gap:8px;flex-wrap:wrap;position:sticky;top:0;z-index:5;
+ padding:9px 10px;margin:10px 0;background:var(--panel);border:1px solid var(--line);
+ border-radius:10px;box-shadow:0 5px 14px #0002;font-size:14px
+}
+.showBar button,.showBar select,#operationPanel button,#operationPanel select,
+#globalPanel button,#remotePanel button,.viewSettings select{
+ padding:7px 10px;font-size:14px;min-height:36px
+}
+#jumpCamera{width:9em;max-width:100%;text-overflow:ellipsis}
+#issueCounts{font-variant-numeric:tabular-nums;color:var(--muted)}
+#engine{display:inline-flex;gap:7px;align-items:center;font-weight:600;font-size:13px}
+#engine::before{content:'';width:9px;height:9px;background:var(--muted);border-radius:50%}
+.online #engine::before{background:#20b971}
+.offline #engine::before{background:#ef6171}
+.offline .showBar{border-color:#e34d5c}
+.offline .camera{opacity:.6}
+.offline .preview{display:none}
+.showBar .audioPair{display:flex;align-items:center;gap:7px;margin-left:auto}
+.showBar .attention,.ackOne,#quickGlobal,#quickHealth,.mutedButton{
+ color:#ffe0ab;background:#543714;border:1px solid #b67d34;font-weight:600
+}
+.showBar .critical,#quickGlobal.critical{color:#fff;background:#9f2539;border-color:#ea697b}
+.showBar button:disabled{opacity:1;color:var(--muted);background:transparent;border-color:var(--line)}
+#operationPanel,.armed-view #operationPanel,#globalPanel,.armed-view #globalPanel,#remotePanel{
+ padding:9px 12px;margin:9px 0
+}
+#globalPanel h2,#remotePanel strong{font-size:15px}
+#globalPanel p,#globalPanel .notice{margin:5px 0}
+#globalDetails,#global,#remotePanel{font-size:13px}
+#globalPanel.active{border:2px solid #e34d5c}
+#globalPanel.active #globalState{font-weight:750;color:#fff;background:#a32237}
+#globalPanel .globalRow{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#globalPanel .globalRow p{margin-right:auto;flex:1 1 230px}
+#globalPanel button:disabled{cursor:not-allowed}
+#armSummary{font-size:14px}
+#summary,.armed-view #summary{margin:8px 0;gap:6px}
+#summary span{font-size:13px;padding:5px 9px}
+.audio-bar{border:0;padding:0;margin:6px 0;font-size:14px}
+.armed-view .audio-bar,.showmode .audio-bar{padding:0;margin:0}
+.armed-view #summary,.showmode #summary{display:none}
+.armed-view #audioStatus,.showmode #audioStatus{font-size:13px}
+#operationPanel .setupTools{margin-top:9px;padding-top:9px;border-top:1px solid var(--line)}
+.viewSettings{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.viewSettings label{margin:0;display:inline-flex;align-items:center;gap:4px}
+#cameras.grid:not(.list),.armed-view #cameras.grid:not(.list){
+ display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));align-items:start
+}
+.overview #cameras.grid:not(.list),.overview.armed-view #cameras.grid:not(.list){
+ grid-template-columns:repeat(auto-fit,minmax(min(284px,100%),1fr));gap:10px;align-items:stretch
+}
+#cameras .camera{position:relative;min-width:0}
+#cameras .camera .strip{
+ padding:10px 12px;font-size:16px;gap:10px;align-items:center;line-height:1.25
+}
+#cameras .strip span:last-child{text-align:right;font-size:13px;letter-spacing:.01em}
+#cameras .green{background:#13693e}
+#cameras .amber{background:#8b510b}
+#cameras .grey{background:#505e70}
+#cameras .inner{padding:12px;line-height:1.4}
+#cameras .meta{display:flex;gap:6px;align-items:center;justify-content:space-between;margin:0;flex-wrap:wrap;font-size:13px}
+#cameras .pill{font-weight:650;color:var(--muted);font-size:11px;border-radius:4px;border:1px solid var(--line);padding:2px 5px;letter-spacing:.04em}
+#cameras .is-armed{background:var(--accent-bg);color:var(--accent);border-color:transparent}
+#cameras .signal{margin:7px 0 9px;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+#cameras .has-warning .signal,#cameras .new-failure .signal{font-weight:650;color:var(--text)}
+#cameras .has-warning .signal{border-left:3px solid #d78c2e;padding-left:7px}
+#cameras .actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0}
+#cameras .actions button{flex:auto;font-size:13px;min-height:36px;padding:7px 9px}
+#cameras .configActions{margin-top:9px}
+#cameras .configActions button{font-size:12px;min-height:32px}
+#cameras .source{font-size:13px;margin:10px 0}
+#cameras .danger{border-color:#b74252}
+#cameras .preview{margin-top:10px}
+#cameras .stats summary,.detailContent summary{cursor:pointer;padding:4px;font-size:13px}
+.overview #cameras .inner{padding:10px}
+.overview #cameras .source{display:none}
+.overview #cameras .actions button{padding:6px;min-width:40px}
+.overview #cameras .strip{min-height:41px}
+.overview #cameras .signal{margin:6px 0 9px}
+.overview #cameras .actions{gap:5px}
+.overview #cameras [data-open-details]{background:transparent;color:var(--accent)}
+#diagnosticDeck{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));align-items:start;gap:12px}
+#diagnosticDeck .panel{margin:0;padding:12px}
+#diagnosticDeck .bar{justify-content:space-between;overflow-wrap:anywhere}
+#diagnosticDeck .bar button{font-size:13px;padding:6px 9px}
+#diagnosticDeck .extra{margin-top:8px;font-size:13px}
+.detailContent dl{overflow-wrap:anywhere}
+.camera.flash-phase{box-shadow:0 0 0 2px #f16675}
+.showmode #logSection{display:block}
+.showmode .setup,.armed-view .setup,#cameras .setup:empty{display:none!important}
+@media(prefers-reduced-motion:reduce){.camera.flash-phase,.armed-view .camera.flash-phase{box-shadow:none}}
+@media(max-width:1000px){
+ #issueCounts{display:none}
+ .showBar{gap:6px}
+ .showBar .audioPair{gap:6px}
+}
+@media(max-width:740px){
+ main,.armed-view main{padding:10px}
+ #engine{font-size:12px}
+ .showBar{padding:7px;margin-top:8px}
+ .showBar .audioPair{margin-left:0}
+ .showBar button,.showBar select{font-size:13px;padding:7px;min-height:40px}
+ #jumpCamera{width:7.4em;flex:1 1 84px;max-width:150px}
+ #operationPanel .spacer,.viewSettings .spacer{display:none}
+ .viewSettings{flex-wrap:wrap}
+ .viewSettings select{flex:auto}
+ .brand-heading .brand-logo{max-width:53vw}
+ .bar input[type=password]{width:min(220px,100%)}
+ #cameras .actions button{min-height:42px}
+ #cameras.grid.list{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-height:450px){.showBar{position:static}:root{scroll-padding-top:0}summary,article,.panel,details{scroll-margin-top:10px}}
+
+/* Keep the three output controls at fixed positions when an alert comes or goes. */
+.overview #cameras .actions.manual{
+ display:grid;grid-template-columns:1.15fr 1.25fr .78fr 1.1fr .85fr
+}
+.overview #cameras .actions.manual button{padding:6px 3px;min-width:0}
+.overview #cameras .actions.manual [data-open-details]:last-child{grid-column:4/6}
+#diagnosticDeck .preview{margin-top:10px}
+#diagnosticDeck .preview img{max-width:100%}
+#diagnosticDeck .extra:empty{display:none}
+@media(max-width:355px){
+ .overview #cameras .actions.manual{grid-template-columns:repeat(3,1fr)}
+ .overview #cameras .actions.manual [data-open-details]:last-child{grid-column:1/4}
+}
+
+.remote .remoteIntro{font-size:13px;margin:8px 0}
+.remote #operatorPanel{padding:9px 12px;margin:9px 0}
+.remote #counts{font-size:13px;margin:5px 0}
+.remote #globalPanel,.remote #globalControls,.remote #fallbackControls{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.remote #globalPanel #global{flex:1 1 180px}
+.remote #globalControls button,.remote #operatorPanel button,.remote #operatorPanel input{
+ font-size:14px;min-height:36px;padding:7px 10px
+}
+.remote .viewSettings{font-size:14px}
+.remote .viewSettings label{color:var(--muted)}
+.remote .viewSettings select{max-width:100%}
+.remote .camera .actions.setup:empty{display:none!important}
+.remote #globalWarn{flex-basis:100%}
+.remote #globalPanel h2{margin:0}
+@media(max-width:600px){
+ .remote #globalControls,.remote #fallbackControls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .remote #globalControls button,.remote #fallbackControls button{min-height:42px;font-size:13px;padding:6px 4px}
+ .remote #fallbackControls{flex-basis:100%}
+ .remote .viewSettings{gap:6px;font-size:13px}
+ .remote #login{max-width:100%}
+ .remote #login input{flex:1 1 150px}
+}
+.guarded .setup{display:none!important}
+.guarded #showBar{border-color:#b67d34}
+#markTime{min-width:100px;font-variant-numeric:tabular-nums}
+#preflight h2{margin:0}
+#preflightSummary,#preflight p{overflow-wrap:anywhere;font-size:14px}
+#preflight p:last-child{margin-bottom:0}
+#findings>div{display:grid;grid-template-columns:minmax(120px,22%) 1fr auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}
+#findings button{font-size:13px}
+.eventTools{margin:12px 0}
+.eventTools label{margin:0}
+#eventQuery{flex:1 1 230px;max-width:440px}
+@media(max-width:600px){
+ #findings>div{grid-template-columns:1fr auto}
+ #findings span{grid-row:2;grid-column:1/-1}
+ #markTime{min-width:90px}
+}

@@ -29,3 +29,14 @@ Maintainer reported two consecutive clean regression runs (first explicitly 77/7
 FGL-PKG-001 verification hardening: watchdog/self_test.py and tests/test_desktop_session.py (fixed local destination, proxy independence, redirect rejection, invalid port); regression and frozen CI execution pending.
 
 FGL-PKG-001: verify_runtime and the build interpreter guard must fail explicitly even with Python optimisation; missing sound/NDI regressions and Python -O CI step added. Results pending.
+
+## v0.14 development amendments
+
+| Scope | Implementation | Automated evidence and remaining checks |
+|---|---|---|
+| REC-01, REC-15, local session | watchdog/server.py, index.html, desktop_session.py, macos/desktop.py | test_local_auth.py, test_alerts_previews.py, test_dashboard_access.py, browser_smoke.py. Safari handoff pending. |
+| REC-09–12, REC-15, operator access | watchdog/remote.py, server.py, controller.py, both dashboards | test_dashboard_access.py, test_global_remote.py, scripts/rehearse.py. Isolated physical LAN and QLab checks pending. |
+| REC-03, REC-16, native helper | ndi_probe/sdk_paths.py, build.sh, watchdog/ndi.py, scripts | test_sdk_paths.py and test_ndi.py. Full SDK build and vendor/runtime review pending. |
+| REC-14, REC-19, FGL-UI-001, FGL-HLT-002 | watchdog/show.js, show.css, index.html, remote.html, controller.py | browser_smoke.py, test_network_stats.py, test_dashboard_access.py. Multiscreen, accessibility and physical show acceptance pending. |
+| REC-15, REC-20, scoped acknowledgement | watchdog/alerts.py, controller.py, server.py, both dashboards | test_dashboard_access.py, browser_smoke.py. Physical audio routing and real LAN verification pending. |
+| REC-13–14, preflight, markers and local tab lock | watchdog/readiness.py, controller.py, server.py, index.html | test_dashboard_access.py, test_local_auth.py, browser_smoke.py. Crew handover and full-show acceptance pending. |

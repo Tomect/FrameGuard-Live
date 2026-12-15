@@ -2,7 +2,7 @@
 import http.client
 import json
 
-def verify_dashboard(port):
+def verify_dashboard(port, token=''):
     """Check only fixed resources on the newly started loopback server."""
     if type(port) is not int or not 1 <= port <= 65535:
         raise ValueError('Invalid local self-test port')
@@ -11,7 +11,7 @@ def verify_dashboard(port):
         # DNS-controlled host, automatic redirects or network-supplied target.
         conn = http.client.HTTPConnection('127.0.0.1', port, timeout=5)
         try:
-            conn.request('GET', path)
+            conn.request('GET', path, headers={'Authorization':'Bearer '+token})
             with conn.getresponse() as response:
                 if response.status != 200:
                     raise RuntimeError(f'Self-test {path}: HTTP {response.status}')
@@ -28,6 +28,8 @@ def verify_dashboard(port):
 
     if b'FrameGuard Live' not in get('/', 'text/html'):
         raise RuntimeError('Self-test: unexpected dashboard')
+    if b'class ShowDesk' not in get('/show.js', 'text/javascript') or b'.showBar' not in get('/show.css', 'text/css'):
+        raise RuntimeError('Self-test: missing dashboard resources')
     status = json.loads(get('/api/status', 'application/json'))
     if status['states'] != [] or status['global']['latched']:
         raise RuntimeError('Self-test: unexpected initial state')
@@ -46,4 +48,4 @@ def verify_runtime(require_ndi=False):
         import subprocess
         if not ndi.available():
             raise RuntimeError('Self-test: bundled NDI receiver is unavailable')
-        subprocess.run([str(ndi.HELPER), 'self-test'], check=True, timeout=15, capture_output=True)
+        subprocess.run([str(ndi.HELPER), 'self-test'], check=True, timeout=15, capture_output=True, env=ndi.helper_environment())

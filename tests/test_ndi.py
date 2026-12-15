@@ -1,4 +1,4 @@
-import tempfile, threading, time, unittest, sys, json, urllib.request
+import tempfile, threading, time, unittest, sys, json, urllib.request, os
 from pathlib import Path
 from unittest.mock import patch
 from watchdog import ndi, config
@@ -7,6 +7,9 @@ from watchdog.server import make_server
 from watchdog.state import CameraState
 
 class NativeTests(unittest.TestCase):
+    def test_helper_environment_removes_loader_overrides(self):
+        with patch.dict(os.environ, {'DYLD_LIBRARY_PATH':'/tmp/untrusted','DYLD_INSERT_LIBRARIES':'/tmp/untrusted.dylib','DYLD_FALLBACK_LIBRARY_PATH':'/tmp/untrusted','LD_PRELOAD':'/tmp/untrusted.so','PATH':'/usr/bin:/bin','FRAMEGUARD_TEST':'preserved'}, clear=True):
+            self.assertEqual(ndi.helper_environment(), {'PATH':'/usr/bin:/bin','FRAMEGUARD_TEST':'preserved'})
     def test_report_and_address(self):
         self.assertEqual(ndi.parse_report('W,1.02,3,0.001,360,640,1'),(1.02,3,.001,360,640,True))
         self.assertEqual(ndi.source_ip('192.168.1.162:5963'),'192.168.1.162')
@@ -56,7 +59,7 @@ class NativeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d, patch.object(ndi,'scan',return_value=[{'name':'S','address':'192.168.1.1:5963','ip':'192.168.1.1'}]):
             c=Controller(d);server=make_server(c,0); t=threading.Thread(target=server.serve_forever,daemon=True);t.start();base=f'http://127.0.0.1:{server.server_port}'
             try:
-                req=urllib.request.Request(base+'/api/ndi/scan',b'{}',{'Origin':base,'Content-Type':'application/json'});self.assertEqual(json.load(urllib.request.urlopen(req))['sources'][0]['name'],'S')
+                req=urllib.request.Request(base+'/api/ndi/scan',b'{}',{'Origin':base,'Content-Type':'application/json','Authorization':'Bearer '+server.local_token});self.assertEqual(json.load(urllib.request.urlopen(req))['sources'][0]['name'],'S')
             finally:server.shutdown();server.server_close();c.close()
     def test_discovery_assignment_status(self):
         sources=[{'name':'S1','address':'192.168.1.7:5963','ip':'192.168.1.7'},

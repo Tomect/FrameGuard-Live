@@ -42,3 +42,17 @@ Priority classifications were proposed but not separately approved. Recover the 
 
 - FGL-PKG-001: provide a double-clickable Apple Silicon macOS 15+ application candidate with bundled Python and locally staged NDI runtime; source launcher remains supported. No target Homebrew/Python/SDK requirement intended; verify on clean target.
 - FGL-PKG-002: preserve show data/disarmed startup, browser dashboard, local/remote access defaults; native quit confirmation and cooperative per-directory instance lock. Quit must not emit restoration/failure OSC.
+
+## v0.14 development proposals
+
+These are new proposals for review. They do not revise the historical baseline.
+
+- Local show data and commands require a per-launch session, including previews. Reopening the dashboard must preserve current camera and latch states.
+- The local operator can revoke remote control without interrupting monitoring or public viewer status. Only a fresh sign-in after unlocking can recover control.
+- Explicit confirmation applies to OSC and audio tests and to stopping monitoring while armed or latched. Incoming OSC cannot supply this confirmation.
+- Native source helpers must use a validated, fixed SDK library and remove inherited loader overrides. Verify on a Mac with the supported SDK before relying on NDI.
+
+- Proposed extension to REC-14 and REC-19. Keep operators' primary camera actions accessible above diagnostic detail, with persistent issue navigation, explicit layout selection, keyboard movement and a stale-data warning. Preserve automatic diagnostic expansion.
+- Proposed extension to REC-15 and REC-20. Local and signed-in remote operators may acknowledge one displayed audio event or a displayed group without changing camera state or clearing newer incidents. Viewers retain navigation only.
+
+- Proposed local workflow extension to REC-13 and REC-14. Provide advisory preflight, an optional per-tab accidental-click lock, timestamped incident markers and local search of recent events. Keep monitoring, external control, authorised automatic actions and the global latch independent.
